@@ -1,0 +1,2813 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>森の奥の小さな紅茶店 - Moss & Kettle Tea House</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Shippori+Mincho:wght@500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --forest-dark: #141e15;
+      --forest-deep: #1b261c;
+      --moss-green: #2d3e2e;
+      --moss-light: #4a6344;
+      --wood-dark: #2a1c13;
+      --wood-mid: #3b281c;
+      --wood-light: #5c3d28;
+      --parchment: #e8dec8;
+      --parchment-dark: #d5c5a3;
+      --lantern-amber: #e8a848;
+      --lantern-glow: rgba(232, 168, 72, 0.35);
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--forest-dark);
+      color: var(--parchment);
+      font-family: 'Shippori Mincho', serif;
+      overflow: hidden;
+      width: 100vw;
+      height: 100vh;
+    }
+
+    .font-pixel {
+      font-family: 'DotGothic16', sans-serif;
+    }
+
+    /* 羊皮紙テクスチャ風パネル */
+    .parchment-panel {
+      background: linear-gradient(135deg, #efe6d2 0%, #dfd0b2 100%);
+      color: #2c2117;
+      border: 3px solid #5c3d28;
+      box-shadow:
+        inset 0 0 18px rgba(92, 61, 40, 0.25),
+        0 6px 16px rgba(0, 0, 0, 0.55);
+      border-radius: 10px;
+      position: relative;
+    }
+
+    .parchment-panel::before {
+      content: "";
+      position: absolute;
+      inset: 3px;
+      border: 1px dashed rgba(92, 61, 40, 0.35);
+      border-radius: 7px;
+      pointer-events: none;
+    }
+
+    /* 古木ボード風ボタン・UI */
+    .wood-panel {
+      background: linear-gradient(180deg, #493223 0%, #322116 100%);
+      border: 2px solid #6d4c35;
+      box-shadow:
+        inset 0 1px 0 rgba(255, 235, 200, 0.15),
+        0 4px 12px rgba(0, 0, 0, 0.6);
+      color: var(--parchment);
+      border-radius: 10px;
+    }
+
+    .goblin-btn {
+      background: linear-gradient(180deg, #3e543a 0%, #263624 100%);
+      border: 2px solid #759469;
+      color: #f3ebd8;
+      box-shadow: 0 3px 0 #172116, 0 5px 10px rgba(0, 0, 0, 0.45);
+      transition: transform 0.1s ease, filter 0.15s ease;
+      cursor: pointer;
+    }
+    .goblin-btn:hover:not(:disabled) {
+      filter: brightness(1.12);
+    }
+    .goblin-btn:active:not(:disabled) {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 #172116, 0 2px 5px rgba(0, 0, 0, 0.45);
+    }
+    .goblin-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .amber-btn {
+      background: linear-gradient(180deg, #d89232 0%, #9e6218 100%);
+      border: 2px solid #f5c678;
+      color: #fff9eb;
+      text-shadow: 0 1px 2px rgba(40, 20, 0, 0.7);
+      box-shadow: 0 3px 0 #593509, 0 5px 12px rgba(0, 0, 0, 0.5);
+      transition: transform 0.1s ease, filter 0.15s ease;
+      cursor: pointer;
+    }
+    .amber-btn:hover:not(:disabled) {
+      filter: brightness(1.1);
+    }
+    .amber-btn:active:not(:disabled) {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 #593509;
+    }
+
+    /* 横並び3画面スライダー */
+    .rooms-track {
+      display: flex;
+      width: 300vw;
+      height: 100%;
+      transition: transform 0.55s cubic-bezier(0.25, 0.85, 0.3, 1);
+    }
+    .room-slide {
+      width: 100vw;
+      height: 100%;
+      position: relative;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    /* 呼吸・浮遊アニメーション（人ならざる客たち） */
+    @keyframes npcBreathe {
+      0%, 100% {
+        transform: translateY(0px) scaleY(1) scaleX(1);
+      }
+      50% {
+        transform: translateY(-4px) scaleY(1.04) scaleX(0.97);
+      }
+    }
+    .npc-breathe {
+      animation: npcBreathe 2.8s ease-in-out infinite;
+      transform-origin: bottom center;
+    }
+
+    @keyframes floatBubble {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+    .bubble-float {
+      animation: floatBubble 2.2s ease-in-out infinite;
+    }
+
+    /* ランタンの揺らめき */
+    @keyframes lanternFlicker {
+      0%, 100% { opacity: 0.85; transform: scale(1); }
+      35% { opacity: 1; transform: scale(1.04); }
+      70% { opacity: 0.78; transform: scale(0.97); }
+    }
+    .lantern-glow {
+      animation: lanternFlicker 3.6s ease-in-out infinite;
+    }
+
+    /* 魔法の蒸気アニメーション */
+    @keyframes magicSteam {
+      0% { opacity: 0; transform: translateY(12px) scale(0.6); }
+      40% { opacity: 0.95; transform: translateY(-15px) scale(1.1); }
+      100% { opacity: 0; transform: translateY(-55px) scale(1.5); }
+    }
+    .steam-particle {
+      animation: magicSteam 1.4s ease-out forwards;
+    }
+
+    /* ポット揺れ */
+    @keyframes potBrew {
+      0%, 100% { transform: rotate(0deg) scale(1); }
+      20% { transform: rotate(-6deg) scale(1.05); }
+      40% { transform: rotate(6deg) scale(1.08); }
+      60% { transform: rotate(-4deg) scale(1.06); }
+      80% { transform: rotate(4deg) scale(1.03); }
+    }
+    .pot-brewing {
+      animation: potBrew 0.9s ease-in-out;
+    }
+
+    /* 森林の胞子パーティクル */
+    @keyframes sporeDrift {
+      0% { transform: translateY(0) translateX(0); opacity: 0; }
+      25% { opacity: 0.7; }
+      75% { opacity: 0.5; }
+      100% { transform: translateY(-90px) translateX(25px); opacity: 0; }
+    }
+    .spore {
+      position: absolute;
+      border-radius: 9999px;
+      background: radial-gradient(circle, #fff8d6 0%, rgba(180, 230, 160, 0) 70%);
+      pointer-events: none;
+      animation: sporeDrift linear infinite;
+    }
+
+    /* カスタムスクロールバー */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(42, 28, 19, 0.2);
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #6d4c35;
+      border-radius: 4px;
+    }
+
+    /* ドット絵風レンダリング */
+    .pixel-art {
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+    }
+
+    /* ドラッグ中のアイテム */
+    .dragging-ghost {
+      position: fixed;
+      pointer-events: none;
+      z-index: 9999;
+      transform: translate(-50%, -50%) scale(1.15);
+      filter: drop-shadow(0 6px 10px rgba(0,0,0,0.6));
+    }
+  </style>
+</head>
+<body>
+
+  <!-- アプリケーションルート -->
+  <div id="app" class="relative w-full h-full overflow-hidden select-none">
+
+    <!-- ==================== 1. タイトル画面 ==================== -->
+    <div id="title-screen" class="absolute inset-0 z-50 flex flex-col items-center justify-center p-4 bg-[#111912]">
+      <!-- 背景イラスト（SVG：鬱蒼とした森、苔むした古木、白い花、ランタン） -->
+      <svg class="absolute inset-0 w-full h-full object-cover opacity-85" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice">
+        <defs>
+          <radialGradient id="titleGlow" cx="50%" cy="42%" r="48%">
+            <stop offset="0%" stop-color="#485e3c" stop-opacity="0.75" />
+            <stop offset="55%" stop-color="#1d2b1e" stop-opacity="0.92" />
+            <stop offset="100%" stop-color="#0d140e" stop-opacity="1" />
+          </radialGradient>
+          <radialGradient id="lanternLight" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#ffcf75" stop-opacity="0.9" />
+            <stop offset="45%" stop-color="#e89a3c" stop-opacity="0.35" />
+            <stop offset="100%" stop-color="#e89a3c" stop-opacity="0" />
+          </radialGradient>
+        </defs>
+        <rect width="1200" height="800" fill="url(#titleGlow)" />
+        <!-- 遠景の木々 -->
+        <g fill="#131d14" opacity="0.8">
+          <rect x="90" y="0" width="45" height="800" />
+          <rect x="260" y="0" width="32" height="800" />
+          <rect x="920" y="0" width="38" height="800" />
+          <rect x="1070" y="0" width="55" height="800" />
+        </g>
+        <!-- 苔むした大木とお店のシルエット -->
+        <path d="M180,800 Q210,450 160,0 L260,0 Q240,420 290,800 Z" fill="#231912" />
+        <path d="M940,800 Q910,430 960,0 L1050,0 Q1010,450 1040,800 Z" fill="#231912" />
+        <!-- 森の地面の苔 -->
+        <path d="M0,670 Q300,620 600,660 T1200,640 L1200,800 L0,800 Z" fill="#253624" />
+        <path d="M0,710 Q400,680 800,715 T1200,695 L1200,800 L0,800 Z" fill="#1a2719" />
+        <!-- 吊り下げランタンの光 -->
+        <circle cx="600" cy="230" r="180" fill="url(#lanternLight)" class="lantern-glow" />
+        <line x1="600" y1="0" x2="600" y2="185" stroke="#3b281c" stroke-width="4" />
+        <rect x="586" y="185" width="28" height="36" rx="4" fill="#3b281c" stroke="#8c6239" stroke-width="2" />
+        <rect x="591" y="191" width="18" height="24" rx="2" fill="#ffdf96" />
+        <!-- 小さな白い森の花 -->
+        <g transform="translate(240, 720)">
+          <circle cx="0" cy="-6" r="5" fill="#f7f5eb" /><circle cx="6" cy="0" r="5" fill="#f7f5eb" />
+          <circle cx="0" cy="6" r="5" fill="#f7f5eb" /><circle cx="-6" cy="0" r="5" fill="#f7f5eb" />
+          <circle cx="0" cy="0" r="3" fill="#e8b848" />
+        </g>
+        <g transform="translate(890, 705) scale(1.2)">
+          <circle cx="0" cy="-6" r="5" fill="#f7f5eb" /><circle cx="6" cy="0" r="5" fill="#f7f5eb" />
+          <circle cx="0" cy="6" r="5" fill="#f7f5eb" /><circle cx="-6" cy="0" r="5" fill="#f7f5eb" />
+          <circle cx="0" cy="0" r="3" fill="#e8b848" />
+        </g>
+        <g transform="translate(460, 745) scale(0.9)">
+          <circle cx="0" cy="-6" r="5" fill="#f7f5eb" /><circle cx="6" cy="0" r="5" fill="#f7f5eb" />
+          <circle cx="0" cy="6" r="5" fill="#f7f5eb" /><circle cx="-6" cy="0" r="5" fill="#f7f5eb" />
+          <circle cx="0" cy="0" r="3" fill="#e8b848" />
+        </g>
+      </svg>
+
+      <!-- タイトル看板（画像6枚目の古木掲示板風） -->
+      <div class="relative z-10 max-w-lg w-full text-center px-6 py-8 wood-panel border-4 border-[#6d4c35] shadow-2xl">
+        <!-- 蔦と白い花の装飾 -->
+        <div class="text-xs tracking-[0.25em] text-[#a9c49b] mb-2 font-pixel">~ MOSS &amp; KETTLE TEA HOUSE ~</div>
+        <h1 class="text-3xl sm:text-4xl font-bold text-[#f3e6cc] tracking-wider mb-3 drop-shadow-[0_3px_4px_rgba(0,0,0,0.8)]">
+          森の奥の小さな紅茶店
+        </h1>
+        <p class="text-sm sm:text-base text-[#d5c5a3] leading-relaxed mb-7">
+          理由もなく心が曇る日、ふらりと迷い込む森の喫茶。<br/>
+          苔むした薬草棚と不思議な茶葉で、<br/>
+          森の住人たちの心をそっと解きほぐしましょう。
+        </p>
+
+        <div class="flex flex-col sm:flex-row gap-3 justify-center items-center">
+          <button id="btn-new-game" class="amber-btn px-8 py-3.5 rounded-lg font-bold text-lg w-full sm:w-auto">
+            🌿 はじめから開店する
+          </button>
+          <button id="btn-continue-game" class="goblin-btn px-7 py-3.5 rounded-lg font-bold text-base w-full sm:w-auto hidden">
+            📖 続きから遊ぶ
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== 2. メインゲーム画面 ==================== -->
+    <div id="main-game" class="hidden relative w-full h-full flex flex-col">
+
+      <!-- 上部ステータスバー -->
+      <header class="relative z-30 flex flex-wrap items-center justify-between gap-2 px-3 py-2 bg-[#1a130d]/95 border-b-2 border-[#5c3d28] shadow-lg">
+        <!-- 左：Day & 店主レベル -->
+        <div class="flex items-center gap-2 sm:gap-3">
+          <div class="px-2.5 py-1 rounded bg-[#2d3e2e] border border-[#688761] text-xs sm:text-sm font-bold text-[#e8dec8]">
+            🌙 Day <span id="hud-day" class="text-[#f5c678] font-pixel text-base">1</span>
+          </div>
+          <div class="flex flex-col">
+            <div class="flex items-center gap-1.5 text-xs sm:text-sm font-bold">
+              <span class="text-[#a9c49b]">店主 Lv.<span id="hud-level" class="font-pixel text-base text-white">1</span></span>
+              <span id="hud-level-max" class="hidden text-[10px] px-1.5 py-0.5 rounded bg-[#e8a848]/20 text-[#f5c678] border border-[#e8a848]/40">MAX</span>
+            </div>
+            <!-- 経験値バー -->
+            <div class="w-20 sm:w-28 h-2 bg-[#141e15] rounded-full overflow-hidden border border-[#5c3d28] mt-0.5">
+              <div id="hud-exp-bar" class="h-full bg-gradient-to-r from-[#68b684] to-[#a8e090] transition-all duration-300" style="width: 0%"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 中央：現在の部屋インジケーター -->
+        <div class="hidden md:flex items-center gap-2 text-xs text-[#d5c5a3] bg-[#2a1c13] px-3 py-1 rounded-full border border-[#5c3d28]">
+          <span id="room-dot-0" class="cursor-pointer opacity-50 hover:opacity-100" onclick="switchRoom(0)">🛏️ 私室</span>
+          <span>―</span>
+          <span id="room-dot-1" class="cursor-pointer font-bold text-[#f5c678]" onclick="switchRoom(1)">🫖 お店</span>
+          <span>―</span>
+          <span id="room-dot-2" class="cursor-pointer opacity-50 hover:opacity-100" onclick="switchRoom(2)">🍄 庭</span>
+        </div>
+
+        <!-- 右：コイン・レシピ本・家具ショップ・音 -->
+        <div class="flex items-center gap-1.5 sm:gap-2">
+          <div class="flex items-center gap-1 px-2.5 py-1 rounded bg-[#2a1c13] border border-[#8c6239] text-xs sm:text-sm font-bold text-[#ffd97d]">
+            <span>🪙</span>
+            <span id="hud-coins" class="font-pixel text-base">50</span>
+          </div>
+
+          <button id="btn-open-recipe-book" class="goblin-btn px-2.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold flex items-center gap-1" title="魔導レシピ本">
+            <span>📗</span><span class="hidden sm:inline">レシピ本</span>
+          </button>
+
+          <button id="btn-open-shop" class="amber-btn px-2.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold flex items-center gap-1 hidden" title="森の家具屋（Lv.2解放）">
+            <span>🪑</span><span class="hidden sm:inline">家具屋</span>
+          </button>
+
+          <button id="btn-toggle-sound" class="wood-panel px-2.5 py-1.5 rounded-lg text-xs sm:text-sm hover:brightness-110" title="環境音・効果音 ON/OFF">
+            🔊
+          </button>
+        </div>
+      </header>
+
+      <!-- 3画面スライダーコンテナ -->
+      <div class="relative flex-1 w-full overflow-hidden">
+        <div id="rooms-track" class="rooms-track" style="transform: translateX(-100vw);">
+
+          <!-- ==================== 左画面：私室（家具配置・模様替え） ==================== -->
+          <section id="room-private" class="room-slide flex flex-col justify-between p-3 sm:p-5 bg-[#1b1510]">
+            <!-- 私室背景SVG（画像7枚目のような温かい書斎・古木の小部屋） -->
+            <svg class="absolute inset-0 w-full h-full pointer-events-none" viewBox="0 0 1000 700" preserveAspectRatio="xMidYMid slice">
+              <defs>
+                <radialGradient id="roomLamp" cx="25%" cy="32%" r="55%">
+                  <stop offset="0%" stop-color="#ffca70" stop-opacity="0.32" />
+                  <stop offset="65%" stop-color="#3b281c" stop-opacity="0.1" />
+                  <stop offset="100%" stop-color="#140f0b" stop-opacity="0.85" />
+                </radialGradient>
+              </defs>
+              <!-- 木壁 -->
+              <rect width="1000" height="700" fill="#2c1e15" />
+              <g stroke="#1e140e" stroke-width="3">
+                <line x1="0" y1="120" x2="1000" y2="120" />
+                <line x1="0" y1="240" x2="1000" y2="240" />
+                <line x1="0" y1="360" x2="1000" y2="360" />
+                <line x1="0" y1="480" x2="1000" y2="480" />
+              </g>
+              <!-- 格子窓（外の深い森が見える） -->
+              <g transform="translate(130, 120)">
+                <rect x="0" y="0" width="180" height="210" rx="8" fill="#1b2b1e" stroke="#5c3d28" stroke-width="10" />
+                <circle cx="50" cy="60" r="30" fill="#2d4430" opacity="0.7" />
+                <circle cx="130" cy="110" r="40" fill="#243827" opacity="0.8" />
+                <line x1="90" y1="0" x2="90" y2="210" stroke="#5c3d28" stroke-width="6" />
+                <line x1="0" y1="105" x2="180" y2="105" stroke="#5c3d28" stroke-width="6" />
+              </g>
+              <!-- 床板 -->
+              <polygon points="0,490 1000,490 1000,700 0,700" fill="#3a2619" />
+              <line x1="0" y1="490" x2="1000" y2="490" stroke="#1e130c" stroke-width="5" />
+              <line x1="0" y1="550" x2="1000" y2="550" stroke="#281910" stroke-width="2" />
+              <line x1="0" y1="620" x2="1000" y2="620" stroke="#281910" stroke-width="2" />
+              <!-- 吊り下げドライハーブ -->
+              <g transform="translate(760, 40)">
+                <line x1="0" y1="0" x2="0" y2="45" stroke="#8c6239" stroke-width="3" />
+                <path d="M0,45 L-18,110 L0,100 L18,110 Z" fill="#4f6b48" />
+                <path d="M0,45 L-10,125 L8,118 Z" fill="#688761" />
+              </g>
+              <rect width="1000" height="700" fill="url(#roomLamp)" />
+            </svg>
+
+            <!-- 上部タイトル＆家具収納トレイ -->
+            <div class="relative z-10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 max-w-4xl mx-auto w-full">
+              <div class="wood-panel px-3.5 py-2">
+                <h2 class="text-base sm:text-lg font-bold text-[#f3e6cc] flex items-center gap-2">
+                  <span>🛏️ 店主の私室</span>
+                  <span class="text-xs font-normal text-[#c8b896]">（家具をタップして配置／部屋でドラッグ移動）</span>
+                </h2>
+              </div>
+              <div id="private-room-hint" class="parchment-panel px-3 py-1.5 text-xs font-bold">
+                Lv.2になると「家具屋」で素敵な森の家具が買えます
+              </div>
+            </div>
+
+            <!-- 家具配置エリア（自由座標キャンバス） -->
+            <div id="private-room-canvas" class="relative flex-1 w-full max-w-5xl mx-auto my-2 rounded-xl border border-[#6d4c35]/40 overflow-hidden">
+              <!-- 配置された家具DOMがここに入る -->
+            </div>
+
+            <!-- 所持家具インベントリバー -->
+            <div class="relative z-10 max-w-4xl mx-auto w-full wood-panel p-2.5">
+              <div class="text-xs text-[#d5c5a3] mb-1.5 flex justify-between">
+                <span>📦 所持している家具（タップで部屋に出す／片付ける）</span>
+                <span id="owned-furniture-count">0個所持</span>
+              </div>
+              <div id="furniture-inventory-list" class="flex gap-2 overflow-x-auto pb-1 min-h-[54px] items-center">
+                <span class="text-xs text-[#9c8b70] italic px-2">まだ家具を持っていません。お店でコインを貯めましょう。</span>
+              </div>
+            </div>
+          </section>
+
+          <!-- ==================== 中央画面：お店（ホーム画面） ==================== -->
+          <section id="room-shop" class="room-slide flex flex-col justify-between p-3 sm:p-5">
+            <!-- お店背景SVG（画像2・3枚目のような薬草棚・ガラス瓶・ランタン・カウンター） -->
+            <svg class="absolute inset-0 w-full h-full pointer-events-none" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice">
+              <defs>
+                <radialGradient id="shopLanternGlow" cx="50%" cy="22%" r="55%">
+                  <stop offset="0%" stop-color="#ffd584" stop-opacity="0.45" />
+                  <stop offset="50%" stop-color="#5c3d28" stop-opacity="0.15" />
+                  <stop offset="100%" stop-color="#141a13" stop-opacity="0.9" />
+                </radialGradient>
+              </defs>
+              <!-- 奥の壁 -->
+              <rect width="1200" height="800" fill="#231811" />
+              <!-- 木製の薬草・茶葉棚（左右＆中央奥） -->
+              <g fill="#362418" stroke="#1d120b" stroke-width="3">
+                <!-- 左棚 -->
+                <rect x="60" y="70" width="290" height="440" />
+                <rect x="75" y="170" width="260" height="12" fill="#4f3524" />
+                <rect x="75" y="285" width="260" height="12" fill="#4f3524" />
+                <rect x="75" y="400" width="260" height="12" fill="#4f3524" />
+                <!-- 右棚 -->
+                <rect x="850" y="70" width="290" height="440" />
+                <rect x="865" y="170" width="260" height="12" fill="#4f3524" />
+                <rect x="865" y="285" width="260" height="12" fill="#4f3524" />
+                <rect x="865" y="400" width="260" height="12" fill="#4f3524" />
+              </g>
+              <!-- 棚に並ぶカラフルな茶葉・薬草瓶 -->
+              <g opacity="0.9">
+                <!-- 左棚の瓶 -->
+                <rect x="95" y="122" width="32" height="48" rx="5" fill="#5b9bd5" opacity="0.7" />
+                <rect x="99" y="114" width="24" height="8" fill="#8c6239" />
+                <rect x="145" y="128" width="36" height="42" rx="6" fill="#68b684" opacity="0.75" />
+                <rect x="151" y="120" width="24" height="8" fill="#8c6239" />
+                <rect x="205" y="118" width="28" height="52" rx="4" fill="#e5c07b" opacity="0.75" />
+                <rect x="260" y="126" width="42" height="44" rx="8" fill="#b48ead" opacity="0.7" />
+
+                <rect x="105" y="235" width="38" height="50" rx="6" fill="#e06c75" opacity="0.7" />
+                <rect x="165" y="242" width="30" height="43" rx="5" fill="#88b06b" opacity="0.8" />
+                <path d="M230,285 Q245,230 265,285 Z" fill="#4e7045" /> <!-- 鉢植えの苔 -->
+
+                <!-- 右棚の瓶 -->
+                <rect x="885" y="124" width="34" height="46" rx="5" fill="#e8a848" opacity="0.75" />
+                <rect x="940" y="118" width="30" height="52" rx="5" fill="#68b684" opacity="0.7" />
+                <rect x="995" y="128" width="40" height="42" rx="7" fill="#5b9bd5" opacity="0.7" />
+                <rect x="1055" y="120" width="32" height="50" rx="5" fill="#d98a6c" opacity="0.75" />
+
+                <rect x="895" y="240" width="44" height="45" rx="6" fill="#b48ead" opacity="0.75" />
+                <rect x="965" y="234" width="30" height="51" rx="4" fill="#e5c07b" opacity="0.75" />
+                <!-- 吊り下げドライフラワー -->
+                <path d="M1060,182 L1045,245 L1075,245 Z" fill="#7c8f5e" />
+              </g>
+
+              <!-- 中央奥の窓（森の緑） -->
+              <rect x="430" y="95" width="340" height="260" rx="12" fill="#1b2b1d" stroke="#4f3524" stroke-width="12" />
+              <circle cx="510" cy="180" r="55" fill="#2c452e" opacity="0.65" />
+              <circle cx="670" cy="210" r="65" fill="#253b27" opacity="0.75" />
+              <line x1="600" y1="95" x2="600" y2="355" stroke="#4f3524" stroke-width="8" />
+              <line x1="430" y1="225" x2="770" y2="225" stroke="#4f3524" stroke-width="8" />
+
+              <!-- 天井ランタン -->
+              <g class="lantern-glow">
+                <line x1="600" y1="0" x2="600" y2="115" stroke="#1e130c" stroke-width="4" />
+                <polygon points="582,115 618,115 625,130 575,130" fill="#3b281c" />
+                <rect x="583" y="130" width="34" height="42" rx="4" fill="#ffe299" stroke="#5c3d28" stroke-width="3" />
+                <polygon points="575,172 625,172 615,182 585,182" fill="#3b281c" />
+              </g>
+
+              <!-- カウンターテーブル（手前下部） -->
+              <rect x="0" y="510" width="1200" height="290" fill="#3b2618" />
+              <rect x="0" y="500" width="1200" height="22" fill="#5c3d28" stroke="#26170e" stroke-width="3" />
+              <!-- カウンター上の小瓶とキャンドル -->
+              <rect x="170" y="458" width="26" height="42" rx="4" fill="#74a878" opacity="0.85" />
+              <rect x="174" y="450" width="18" height="8" fill="#9e7348" />
+              <rect x="990" y="472" width="16" height="28" fill="#f3ebd8" />
+              <ellipse cx="998" cy="464" rx="5" ry="9" fill="#ffcf66" class="lantern-glow" />
+
+              <rect width="1200" height="800" fill="url(#shopLanternGlow)" />
+            </svg>
+
+            <!-- 上部ステータス案内（営業時間・残り客数） -->
+            <div class="relative z-10 flex justify-center">
+              <div id="shop-status-banner" class="wood-panel px-4 py-2 flex items-center gap-3 text-xs sm:text-sm shadow-lg">
+                <span id="shop-open-badge" class="px-2.5 py-0.5 rounded-full bg-[#2d3e2e] text-[#a9c49b] border border-[#688761] font-bold">
+                  🌙 準備中（閉店）
+                </span>
+                <span id="shop-queue-text" class="text-[#e8dec8]">
+                  「開店する」を押してお客様を迎えましょう
+                </span>
+              </div>
+            </div>
+
+            <!-- カウンター越しのお客様エリア -->
+            <div class="relative z-10 flex-1 flex flex-col items-center justify-end pb-14 sm:pb-16">
+              <!-- 来店中のお客様コンテナ -->
+              <div id="customer-stage" class="hidden flex flex-col items-center">
+                <!-- タップ可能なフキダシボタン -->
+                <button id="customer-bubble-btn" class="bubble-float mb-2 px-5 py-2.5 parchment-panel cursor-pointer hover:scale-105 transition-transform flex items-center gap-2 shadow-xl">
+                  <span class="text-lg">💭</span>
+                  <span class="font-bold text-sm sm:text-base text-[#2c2117]">・・・（話を聞く）</span>
+                </button>
+
+                <!-- 人ならざる客のドット絵SVG（呼吸アニメーション付き） -->
+                <div id="customer-sprite-container" onclick="openAdvModal()" class="npc-breathe cursor-pointer w-36 h-36 sm:w-44 sm:h-44 flex items-end justify-center drop-shadow-[0_10px_12px_rgba(0,0,0,0.75)]">
+                  <!-- JSでSVG挿入 -->
+                </div>
+
+                <!-- 客の名前プレート -->
+                <div id="customer-name-tag" class="mt-1 px-3 py-0.5 rounded-full bg-[#1a130d]/90 border border-[#6d4c35] text-xs text-[#e8dec8] font-bold">
+                  森の精霊
+                </div>
+              </div>
+
+              <!-- 閉店時の静かなメッセージ -->
+              <div id="shop-closed-placeholder" class="text-center wood-panel/80 px-5 py-4 rounded-xl border border-[#5c3d28]/60 bg-[#1a130d]/75 backdrop-blur-xs">
+                <p class="text-sm sm:text-base text-[#e8dec8] mb-1">ランタンに温かな火が灯っています。</p>
+                <p class="text-xs text-[#b8a686]">右の「庭」で素材を収穫してから開店することもできます。</p>
+              </div>
+            </div>
+
+            <!-- 下部アクションボタン（開店 / 閉店） -->
+            <div class="relative z-20 flex justify-center items-center gap-3 pb-1">
+              <button id="btn-toggle-open" class="amber-btn px-7 py-3 rounded-xl font-bold text-base sm:text-lg flex items-center gap-2">
+                <span>🏮 開店する</span>
+              </button>
+            </div>
+          </section>
+
+          <!-- ==================== 右画面：森の庭（素材収穫） ==================== -->
+          <section id="room-garden" class="room-slide flex flex-col justify-between p-3 sm:p-5 bg-[#131d14]">
+            <!-- 庭背景SVG（画像4・5枚目のような苔むした倒木・キノコ・森の白い花） -->
+            <svg class="absolute inset-0 w-full h-full pointer-events-none" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice">
+              <defs>
+                <radialGradient id="forestSunbeam" cx="55%" cy="15%" r="65%">
+                  <stop offset="0%" stop-color="#c9e4b4" stop-opacity="0.28" />
+                  <stop offset="55%" stop-color="#2a3f2b" stop-opacity="0.15" />
+                  <stop offset="100%" stop-color="#0e160f" stop-opacity="0.9" />
+                </radialGradient>
+              </defs>
+              <rect width="1200" height="800" fill="#182619" />
+              <!-- 背景の深い木立 -->
+              <rect x="80" y="0" width="60" height="800" fill="#111b12" />
+              <rect x="310" y="0" width="40" height="800" fill="#131f14" />
+              <rect x="880" y="0" width="55" height="800" fill="#111b12" />
+              <rect x="1080" y="0" width="75" height="800" fill="#0e160f" />
+
+              <!-- 苔むした地面の丘 -->
+              <path d="M0,520 Q350,460 700,510 T1200,490 L1200,800 L0,800 Z" fill="#263b25" />
+              <path d="M0,610 Q450,570 900,620 T1200,600 L1200,800 L0,800 Z" fill="#1c2c1b" />
+
+              <!-- 大きな苔むした倒木（中央） -->
+              <g transform="translate(220, 460)">
+                <path d="M0,95 Q360,35 760,85 L740,155 Q360,115 20,165 Z" fill="#3a281c" stroke="#22160e" stroke-width="4" />
+                <!-- 倒木の上の分厚い緑の苔 -->
+                <path d="M30,92 Q220,45 450,62 Q620,52 730,82 Q600,98 420,86 Q200,82 30,92 Z" fill="#4f7344" />
+                <path d="M120,82 Q280,55 430,72 Q300,88 120,82 Z" fill="#6d995c" />
+              </g>
+
+              <!-- 小さな白い森の花々 -->
+              <g transform="translate(180, 650)">
+                <circle cx="0" cy="-7" r="6" fill="#f7f5eb" /><circle cx="7" cy="0" r="6" fill="#f7f5eb" />
+                <circle cx="0" cy="7" r="6" fill="#f7f5eb" /><circle cx="-7" cy="0" r="6" fill="#f7f5eb" />
+                <circle cx="0" cy="0" r="3.5" fill="#e8b848" />
+              </g>
+              <g transform="translate(970, 620) scale(1.15)">
+                <circle cx="0" cy="-7" r="6" fill="#f7f5eb" /><circle cx="7" cy="0" r="6" fill="#f7f5eb" />
+                <circle cx="0" cy="7" r="6" fill="#f7f5eb" /><circle cx="-7" cy="0" r="6" fill="#f7f5eb" />
+                <circle cx="0" cy="0" r="3.5" fill="#e8b848" />
+              </g>
+              <g transform="translate(610, 690) scale(0.9)">
+                <circle cx="0" cy="-7" r="6" fill="#f7f5eb" /><circle cx="7" cy="0" r="6" fill="#f7f5eb" />
+                <circle cx="0" cy="7" r="6" fill="#f7f5eb" /><circle cx="-7" cy="0" r="6" fill="#f7f5eb" />
+                <circle cx="0" cy="0" r="3.5" fill="#e8b848" />
+              </g>
+
+              <rect width="1200" height="800" fill="url(#forestSunbeam)" />
+            </svg>
+
+            <!-- 上部ヘッダー -->
+            <div class="relative z-10 flex flex-wrap items-center justify-between gap-2 max-w-4xl mx-auto w-full">
+              <div class="wood-panel px-3.5 py-2">
+                <h2 class="text-base sm:text-lg font-bold text-[#f3e6cc]">🍄 苔むす森の庭</h2>
+                <p class="text-xs text-[#c8b896]">1日に1回、茶葉や不思議な森の素材を収穫できます。</p>
+              </div>
+              <div id="garden-status-badge" class="parchment-panel px-3.5 py-1.5 text-xs sm:text-sm font-bold">
+                ✨ 収穫できます！
+              </div>
+            </div>
+
+            <!-- 庭の収穫スポット（倒木の上の素材ビジュアル） -->
+            <div class="relative z-10 flex-1 flex flex-col items-center justify-center">
+              <div id="garden-nodes" class="grid grid-cols-3 gap-4 sm:gap-8 max-w-xl w-full px-4">
+                <!-- JSで茶葉の茂み・光るキノコ群・ビロード苔と白花を描画 -->
+              </div>
+
+              <button id="btn-harvest-garden" class="mt-6 amber-btn px-8 py-3.5 rounded-xl font-bold text-base sm:text-lg shadow-xl flex items-center gap-2">
+                <span>🧺 まとめて収穫する</span>
+              </button>
+            </div>
+
+            <!-- 現在の所持素材一覧バー -->
+            <div class="relative z-10 max-w-4xl mx-auto w-full wood-panel p-2.5">
+              <div class="text-xs text-[#d5c5a3] mb-1.5">🌿 現在の素材ストック</div>
+              <div id="garden-stock-list" class="grid grid-cols-4 sm:grid-cols-7 gap-1.5 text-center text-xs">
+                <!-- JS描画 -->
+              </div>
+            </div>
+          </section>
+
+        </div>
+
+        <!-- 左右の部屋移動ボタン（◀ 私室 / 庭 ▶） -->
+        <button id="btn-nav-left" onclick="moveRoom(-1)" class="fixed left-2 sm:left-4 top-1/2 -translate-y-1/2 z-30 wood-panel px-2.5 py-4 sm:px-3.5 sm:py-5 rounded-xl font-bold text-sm sm:text-base hover:scale-105 transition-transform flex flex-col items-center gap-1 shadow-2xl">
+          <span class="text-lg">◀</span>
+          <span id="nav-left-label" class="text-[11px] writing-vertical">私室</span>
+        </button>
+
+        <button id="btn-nav-right" onclick="moveRoom(1)" class="fixed right-2 sm:right-4 top-1/2 -translate-y-1/2 z-30 wood-panel px-2.5 py-4 sm:px-3.5 sm:py-5 rounded-xl font-bold text-sm sm:text-base hover:scale-105 transition-transform flex flex-col items-center gap-1 shadow-2xl">
+          <span class="text-lg">▶</span>
+          <span id="nav-right-label" class="text-[11px]">庭</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- ==================== 3. ADV会話モーダル ==================== -->
+    <div id="adv-modal" class="hidden fixed inset-0 z-40 bg-black/75 backdrop-blur-xs flex flex-col items-center justify-end p-3 sm:p-6">
+      <!-- キャラクター立ち絵（中央大きく表示） -->
+      <div class="flex-1 flex flex-col items-center justify-center w-full max-w-2xl">
+        <div id="adv-npc-sprite" class="npc-breathe w-44 h-44 sm:w-56 sm:h-56 drop-shadow-[0_12px_20px_rgba(0,0,0,0.85)]">
+          <!-- JSでSVG挿入 -->
+        </div>
+      </div>
+
+      <!-- 羊皮紙の会話ウィンドウ -->
+      <div class="parchment-panel w-full max-w-2xl p-4 sm:p-6 mb-2 shadow-2xl">
+        <div class="flex items-center justify-between mb-2 border-b border-[#5c3d28]/30 pb-1.5">
+          <span id="adv-npc-name" class="font-bold text-base sm:text-lg text-[#3b281c]">森の精霊</span>
+          <span class="text-xs text-[#6d4c35]">迷い込んだお客様</span>
+        </div>
+
+        <p id="adv-dialogue-text" class="text-sm sm:text-base leading-relaxed min-h-[4.5rem] text-[#241911] font-medium mb-4">
+          <!-- 色付きキーワード入り悩みセリフ -->
+        </p>
+
+        <!-- 選択肢 -->
+        <div class="flex flex-col sm:flex-row gap-2.5 justify-end">
+          <button id="btn-adv-decline" class="wood-panel px-4 py-2.5 rounded-lg text-xs sm:text-sm font-bold hover:brightness-110">
+            すみませんが、他をあたって
+          </button>
+          <button id="btn-adv-accept" class="amber-btn px-5 py-2.5 rounded-lg text-sm sm:text-base font-bold">
+            🫖 あなたにぴったりの紅茶がありますよ
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== 4. 紅茶調合ミニゲーム画面 ==================== -->
+    <div id="brewing-screen" class="hidden fixed inset-0 z-40 bg-[#151e16] flex flex-col justify-between p-2.5 sm:p-4 overflow-y-auto">
+      <!-- 背景の温かみ -->
+      <div class="absolute inset-0 pointer-events-none bg-[radial-gradient(circle_at_50%_45%,rgba(232,168,72,0.16),rgba(15,22,16,0.95)_75%)]"></div>
+
+      <!-- 上部バー：タイトル＆レシピ本ボタン -->
+      <div class="relative z-10 flex items-center justify-between max-w-5xl mx-auto w-full">
+        <div class="wood-panel px-3 py-1.5 flex items-center gap-2">
+          <span class="text-base sm:text-lg">🫖</span>
+          <div>
+            <div class="text-xs sm:text-sm font-bold text-[#f3e6cc]">魔法の紅茶調合</div>
+            <div class="text-[11px] text-[#c8b896]">素材をポットへドラッグ＆ドロップ（またはタップ）して最大4つ調合</div>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button onclick="openRecipeBook(true)" class="goblin-btn px-3 py-2 rounded-lg text-xs sm:text-sm font-bold flex items-center gap-1.5 shadow-lg">
+            <span>📗</span><span>レシピ本を見る</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 中央エリア：左（森の素材）・中央（NPC＋ティーポット＋感情メーター）・右（茶葉3種） -->
+      <div class="relative z-10 flex-1 grid grid-cols-1 md:grid-cols-12 gap-3 items-center max-w-5xl mx-auto w-full my-2">
+
+        <!-- 左カラム：森の素材（キノコ・苔・砂糖・花蜜） -->
+        <div class="md:col-span-3 wood-panel p-2.5 sm:p-3 order-2 md:order-1">
+          <div class="text-xs font-bold text-[#a9c49b] mb-2 border-b border-[#5c3d28] pb-1 flex items-center justify-between">
+            <span>🍄 森の素材（副材料）</span>
+            <span class="text-[10px] text-[#c8b896]">ドラッグ/タップ</span>
+          </div>
+          <div id="brew-left-ingredients" class="grid grid-cols-2 md:grid-cols-1 gap-2">
+            <!-- JS描画 -->
+          </div>
+        </div>
+
+        <!-- 中央カラム：奥に常駐NPC ＋ 感情カラーメーター ＋ ティーポット -->
+        <div class="md:col-span-6 flex flex-col items-center justify-center order-1 md:order-2 relative">
+          <!-- 奥に座るNPC（タップで悩み再確認フキダシ） -->
+          <div class="relative flex flex-col items-center mb-1">
+            <!-- 再確認フキダシ（初期表示＆タップで開閉） -->
+            <div id="brew-npc-reminder" class="parchment-panel px-3.5 py-2 mb-1.5 max-w-xs sm:max-w-sm text-xs sm:text-sm shadow-lg transition-all">
+              <!-- セリフ再表示 -->
+            </div>
+            <div onclick="toggleBrewReminder()" title="タップして悩みをもう一度聞く" class="npc-breathe cursor-pointer w-24 h-24 sm:w-28 sm:h-28 flex items-end justify-center">
+              <div id="brew-npc-sprite" class="w-full h-full"></div>
+            </div>
+            <span class="text-[10px] text-[#c8b896] bg-black/40 px-2 py-0.5 rounded-full">※お客様タップでセリフ確認</span>
+          </div>
+
+          <!-- 感情カラーメーター（現在の調合バランス表示） -->
+          <div class="w-full max-w-sm wood-panel px-3 py-2 mb-2">
+            <div class="flex items-center justify-between text-[11px] mb-1">
+              <span class="text-[#d5c5a3] font-bold">🔮 紅茶の感情オーラ</span>
+              <span id="brew-dominant-label" class="font-bold px-2 py-0.5 rounded bg-black/40 text-[#e8dec8]">無色（未調合）</span>
+            </div>
+            <!-- 5色ゲージ -->
+            <div id="brew-color-meter" class="w-full h-3.5 rounded-full bg-[#141a13] overflow-hidden flex border border-[#6d4c35]">
+              <!-- JSで色比率バー表示 -->
+            </div>
+            <div class="flex justify-between text-[10px] mt-1 text-[#c8b896]">
+              <span style="color:#5b9bd5">●かなしい</span>
+              <span style="color:#e06c75">●いらいら</span>
+              <span style="color:#68b684">●くるしい</span>
+              <span style="color:#b48ead">●ふあん</span>
+              <span style="color:#e5c07b">●むなしい</span>
+            </div>
+          </div>
+
+          <!-- 魔法のティーポット（ドロップターゲット） -->
+          <div id="teapot-dropzone" class="relative w-44 h-40 sm:w-52 sm:h-44 flex flex-col items-center justify-center rounded-2xl border-2 border-dashed border-[#8c6239]/70 bg-[#231811]/60 transition-all">
+            <!-- 湯気エフェクトコンテナ -->
+            <div id="teapot-steam-layer" class="absolute inset-0 pointer-events-none flex items-center justify-center"></div>
+
+            <!-- ティーポットSVG -->
+            <svg id="teapot-svg" class="w-32 h-32 sm:w-36 sm:h-36 drop-shadow-[0_8px_12px_rgba(0,0,0,0.7)]" viewBox="0 0 160 140">
+              <!-- オーラ発光 -->
+              <circle id="teapot-aura" cx="80" cy="80" r="52" fill="#e8a848" opacity="0.15" />
+              <!-- 取っ手 -->
+              <path d="M118,58 Q148,55 145,82 Q142,105 116,102" fill="none" stroke="#5c3d28" stroke-width="9" stroke-linecap="round" />
+              <!-- 注ぎ口 -->
+              <path d="M44,85 Q18,80 14,54 Q22,52 28,64 Q34,74 46,72" fill="#493223" stroke="#2a1c13" stroke-width="2" />
+              <!-- ポット本体 -->
+              <ellipse cx="80" cy="84" rx="44" ry="36" fill="#3b281c" stroke="#8c6239" stroke-width="3" />
+              <!-- 苔の装飾 -->
+              <path d="M42,92 Q65,108 95,104 Q112,100 120,88 Q105,114 75,116 Q48,112 42,92 Z" fill="#4f7344" />
+              <!-- 蓋とつまみ -->
+              <ellipse cx="80" cy="50" rx="26" ry="8" fill="#5c3d28" stroke="#8c6239" stroke-width="2" />
+              <circle cx="80" cy="40" r="6" fill="#e8a848" />
+              <!-- 魔法の紋章 -->
+              <circle cx="80" cy="82" r="11" fill="none" stroke="#e8a848" stroke-width="1.5" opacity="0.8" />
+              <path d="M80,73 L80,91 M73,82 L87,82" stroke="#e8a848" stroke-width="1.5" opacity="0.8" />
+            </svg>
+
+            <!-- 投入済みスロット（最大4つ） -->
+            <div id="teapot-slots" class="flex gap-1.5 mt-1">
+              <span class="w-7 h-7 rounded-full bg-black/40 border border-[#6d4c35] flex items-center justify-center text-xs text-[#8c7a60]">1</span>
+              <span class="w-7 h-7 rounded-full bg-black/40 border border-[#6d4c35] flex items-center justify-center text-xs text-[#8c7a60]">2</span>
+              <span class="w-7 h-7 rounded-full bg-black/40 border border-[#6d4c35] flex items-center justify-center text-xs text-[#8c7a60]">3</span>
+              <span class="w-7 h-7 rounded-full bg-black/40 border border-[#6d4c35] flex items-center justify-center text-xs text-[#8c7a60]">4</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 右カラム：茶葉3種類 -->
+        <div class="md:col-span-3 wood-panel p-2.5 sm:p-3 order-3">
+          <div class="text-xs font-bold text-[#f5c678] mb-2 border-b border-[#5c3d28] pb-1 flex items-center justify-between">
+            <span>🍃 厳選茶葉（ベース）</span>
+            <span class="text-[10px] text-[#c8b896]">ドラッグ/タップ</span>
+          </div>
+          <div id="brew-right-tealeaves" class="grid grid-cols-3 md:grid-cols-1 gap-2">
+            <!-- JS描画 -->
+          </div>
+        </div>
+      </div>
+
+      <!-- 下部ボタン：やり直す / 完成！ -->
+      <div class="relative z-10 flex items-center justify-center gap-3 max-w-xl mx-auto w-full pt-1">
+        <button id="btn-brew-reset" class="wood-panel px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold hover:brightness-110">
+          🔄 中身を戻す
+        </button>
+        <button id="btn-brew-finish" class="amber-btn px-8 py-3 rounded-xl font-bold text-base sm:text-lg flex items-center gap-2" disabled>
+          <span>✨ 完成！</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- ==================== 5. 完成した紅茶プレビューモーダル ==================== -->
+    <div id="tea-result-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-xs flex items-center justify-center p-4">
+      <div class="parchment-panel max-w-md w-full p-5 sm:p-6 text-center shadow-2xl">
+        <div class="text-xs font-bold tracking-widest text-[#6d4c35] mb-1">✨ TEA BREWED ✨</div>
+        <h3 id="result-tea-name" class="text-xl sm:text-2xl font-bold text-[#2c2117] mb-3">森霧のブルーティー</h3>
+
+        <!-- 完成した紅茶カップのSVGイラスト -->
+        <div id="result-tea-illustration" class="w-32 h-32 mx-auto my-2 flex items-center justify-center rounded-full bg-[#2a1c13]/10 border-2 border-[#8c6239]/40">
+          <!-- JS挿入 -->
+        </div>
+
+        <!-- 効果タグ -->
+        <div class="my-3">
+          <span id="result-tea-effect" class="inline-block px-3.5 py-1 rounded-full text-xs sm:text-sm font-bold text-white shadow">
+            青の癒やし：かなしみをそっと溶かす
+          </span>
+        </div>
+
+        <!-- 使用した材料リスト -->
+        <div class="bg-[#2a1c13]/10 rounded-lg p-2.5 mb-4 text-xs text-[#3b281c]">
+          <div class="font-bold mb-1">使用した素材：</div>
+          <div id="result-tea-ingredients" class="flex flex-wrap justify-center gap-1.5"></div>
+        </div>
+
+        <!-- アクションボタン -->
+        <div class="flex flex-col sm:flex-row gap-2.5 justify-center">
+          <button id="btn-save-recipe" class="goblin-btn px-4 py-2.5 rounded-lg text-xs sm:text-sm font-bold flex items-center justify-center gap-1">
+            <span>📗 レシピ本に保存する</span>
+          </button>
+          <button id="btn-serve-tea" class="amber-btn px-6 py-2.5 rounded-lg text-sm sm:text-base font-bold flex items-center justify-center gap-1">
+            <span>🫖 お客様に提供する</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== 6. 提供後の反応＆報酬モーダル ==================== -->
+    <div id="serve-feedback-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-xs flex items-center justify-center p-4">
+      <div class="parchment-panel max-w-md w-full p-5 sm:p-6 text-center shadow-2xl">
+        <div id="feedback-badge" class="inline-block px-3 py-1 rounded-full text-xs font-bold mb-2">
+          ⭕ ぴったり寄り添う一杯！
+        </div>
+
+        <div id="feedback-npc-sprite" class="npc-breathe w-28 h-28 mx-auto my-1"></div>
+        <div id="feedback-npc-name" class="font-bold text-sm text-[#5c3d28] mb-2">森の精霊</div>
+
+        <p id="feedback-dialogue" class="text-sm sm:text-base text-[#241911] bg-white/40 p-3 rounded-lg border border-[#8c6239]/30 mb-4 leading-relaxed">
+          「わぁ…胸の奥の冷たい霧が、すっと晴れていくみたい。ありがとう！」
+        </p>
+
+        <div class="flex justify-center gap-4 mb-5 text-sm font-bold">
+          <div class="px-3 py-1.5 rounded bg-[#2a1c13] text-[#ffd97d]">
+            🪙 +<span id="feedback-coins">30</span> コイン
+          </div>
+          <div class="px-3 py-1.5 rounded bg-[#2d3e2e] text-[#a9c49b]">
+            ✨ +<span id="feedback-exp">25</span> EXP
+          </div>
+        </div>
+
+        <button id="btn-feedback-next" class="amber-btn px-7 py-2.5 rounded-xl font-bold text-base w-full">
+          お店に戻る
+        </button>
+      </div>
+    </div>
+
+    <!-- ==================== 7. 古びた魔導レシピ本モーダル（画像1枚目参考） ==================== -->
+    <div id="recipe-book-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-xs flex items-center justify-center p-2 sm:p-5">
+      <!-- 苔むした深緑の革表紙＆ベルト・羽根・お守り装飾フレーム -->
+      <div class="relative max-w-4xl w-full rounded-2xl p-2.5 sm:p-4 bg-[#253526] border-4 border-[#172218] shadow-[0_15px_40px_rgba(0,0,0,0.85)]">
+        <!-- 左上のお守り・羽根飾りSVG -->
+        <svg class="hidden sm:block absolute -top-4 -left-4 w-20 h-24 pointer-events-none z-20" viewBox="0 0 80 100">
+          <path d="M25,10 Q10,45 18,80 Q28,50 25,10 Z" fill="#4f7344" stroke="#1b261c" stroke-width="1.5" />
+          <path d="M35,12 Q55,48 42,88 Q32,52 35,12 Z" fill="#7c9668" stroke="#1b261c" stroke-width="1.5" />
+          <circle cx="30" cy="24" r="10" fill="#a67c46" stroke="#3b281c" stroke-width="2" />
+          <circle cx="30" cy="24" r="4" fill="#3b281c" />
+        </svg>
+
+        <!-- 閉じるボタン -->
+        <button onclick="closeRecipeBook()" class="absolute -top-3 -right-3 z-30 w-9 h-9 rounded-full bg-[#5c3d28] border-2 border-[#e8dec8] text-[#e8dec8] font-bold shadow-lg hover:scale-105">
+          ✕
+        </button>
+
+        <!-- 見開き羊皮紙ページ -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-0 rounded-xl overflow-hidden border-2 border-[#5c3d28] bg-[#e6dac3] text-[#2c2117] min-h-[420px] max-h-[82vh]">
+          <!-- 左ページ：目次リスト -->
+          <div class="p-4 sm:p-5 border-b-2 md:border-b-0 md:border-r-2 border-[#bfa982] bg-gradient-to-r from-[#dfd0b2] to-[#ebe0ca] flex flex-col">
+            <div class="flex items-center justify-between border-b-2 border-[#6d4c35]/40 pb-2 mb-3">
+              <h3 class="font-bold text-base sm:text-lg text-[#2c2117] flex items-center gap-1.5">
+                <span>🌿 調合記録の目次</span>
+              </h3>
+              <span id="recipe-count-label" class="text-xs text-[#6d4c35] font-bold">0件</span>
+            </div>
+
+            <div id="recipe-toc-list" class="flex-1 overflow-y-auto space-y-1.5 pr-1 max-h-[240px] md:max-h-[340px]">
+              <!-- JSで目次一覧生成 -->
+            </div>
+          </div>
+
+          <!-- 右ページ：選択したレシピの詳細＆ページめくり -->
+          <div class="p-4 sm:p-5 bg-gradient-to-l from-[#dfd0b2] to-[#eee4d0] flex flex-col justify-between relative">
+            <div id="recipe-page-content" class="flex-1 flex flex-col justify-center">
+              <!-- JSでレシピ詳細描画 -->
+            </div>
+
+            <!-- ページめくりナビゲーション -->
+            <div class="flex items-center justify-between pt-3 mt-2 border-t border-[#6d4c35]/30 text-xs font-bold">
+              <button id="btn-recipe-prev" onclick="changeRecipePage(-1)" class="px-3 py-1.5 rounded bg-[#d2c09e] hover:bg-[#c4af88] text-[#3b281c]">
+                ◀ 前のページ
+              </button>
+              <span id="recipe-page-num" class="text-[#6d4c35]">- / -</span>
+              <button id="btn-recipe-next" onclick="changeRecipePage(1)" class="px-3 py-1.5 rounded bg-[#d2c09e] hover:bg-[#c4af88] text-[#3b281c]">
+                次のページ ▶
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== 8. 家具ショップモーダル（Lv.2以上解放） ==================== -->
+    <div id="furniture-shop-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-xs flex items-center justify-center p-3 sm:p-5">
+      <div class="wood-panel max-w-2xl w-full p-4 sm:p-6 max-h-[85vh] flex flex-col">
+        <div class="flex items-center justify-between border-b border-[#6d4c35] pb-3 mb-3">
+          <div>
+            <h3 class="text-lg sm:text-xl font-bold text-[#f3e6cc]">🪑 森の古道具・家具屋</h3>
+            <p class="text-xs text-[#c8b896]">購入した家具は左の「私室」に自由に飾れます。</p>
+          </div>
+          <div class="flex items-center gap-3">
+            <span class="text-sm font-bold text-[#ffd97d]">🪙 <span id="shop-modal-coins">0</span></span>
+            <button onclick="closeFurnitureShop()" class="w-8 h-8 rounded-full bg-[#2a1c13] border border-[#8c6239] text-[#e8dec8] font-bold">✕</button>
+          </div>
+        </div>
+
+        <div id="furniture-shop-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3 overflow-y-auto pr-1">
+          <!-- JSで家具商品リスト生成 -->
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== 9. 閉店確認ポップアップ ==================== -->
+    <div id="close-confirm-modal" class="hidden fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4">
+      <div class="parchment-panel max-w-sm w-full p-5 text-center shadow-2xl">
+        <div class="text-2xl mb-2">🏮</div>
+        <h3 class="text-lg font-bold text-[#2c2117] mb-2">本当に閉店しますか？</h3>
+        <p class="text-xs sm:text-sm text-[#4a3728] mb-5 leading-relaxed">
+          まだお店にお客様が待っています。<br/>
+          今閉店すると、未対応のお客様はお帰りになり、1日が終了します。
+        </p>
+        <div class="flex gap-3 justify-center">
+          <button onclick="hideCloseConfirm()" class="wood-panel px-4 py-2 rounded-lg text-sm font-bold">
+            営業を続ける
+          </button>
+          <button onclick="confirmCloseShop()" class="amber-btn px-5 py-2 rounded-lg text-sm font-bold">
+            閉店して1日を終える
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== 10. 1日のリザルトモーダル ==================== -->
+    <div id="day-result-modal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-xs flex items-center justify-center p-4">
+      <div class="parchment-panel max-w-md w-full p-6 text-center shadow-2xl">
+        <div class="text-xs font-bold tracking-widest text-[#6d4c35] mb-1">🌙 DAY REPORT</div>
+        <h3 class="text-2xl font-bold text-[#2c2117] mb-4">Day <span id="res-day-num">1</span> の営業記録</h3>
+
+        <div class="space-y-2.5 bg-[#2a1c13]/10 p-4 rounded-xl border border-[#8c6239]/30 mb-4 text-sm">
+          <div class="flex justify-between">
+            <span>本日おもてなしした人数：</span>
+            <span class="font-bold"><span id="res-served-count">0</span> 人</span>
+          </div>
+          <div class="flex justify-between">
+            <span>本日の獲得コイン：</span>
+            <span class="font-bold text-[#9e6218]">🪙 +<span id="res-earned-coins">0</span></span>
+          </div>
+          <div class="flex justify-between">
+            <span>本日の獲得経験値：</span>
+            <span class="font-bold text-[#3e543a]">✨ +<span id="res-earned-exp">0</span> EXP</span>
+          </div>
+        </div>
+
+        <div id="res-levelup-banner" class="hidden mb-4 p-3 rounded-xl bg-gradient-to-r from-[#3e543a] to-[#56734f] text-[#fff8e6] border-2 border-[#a9c49b] shadow-lg">
+          <div class="font-bold text-base">🎉 店主レベルが Lv.<span id="res-new-level">2</span> に上がりました！</div>
+          <div id="res-levelup-desc" class="text-xs mt-1 text-[#e8dec8]">1日に訪れるお客様が増えました！</div>
+        </div>
+
+        <p class="text-xs text-[#6d4c35] mb-4">※日記に記録をセーブしました。庭の植物も翌朝にはまた育ちます。</p>
+
+        <button onclick="startNextDay()" class="amber-btn px-8 py-3 rounded-xl font-bold text-base w-full">
+          🌅 次の日を迎える
+        </button>
+      </div>
+    </div>
+
+    <!-- トースト通知（alert代替メッセージボックス） -->
+    <div id="toast-box" class="pointer-events-none fixed top-16 left-1/2 -translate-x-1/2 z-[60] transition-all duration-300 opacity-0 -translate-y-2">
+      <div id="toast-text" class="wood-panel px-4 py-2 rounded-full text-xs sm:text-sm font-bold text-[#f3e6cc] border border-[#e8a848] shadow-xl">
+        メッセージ
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    /* =========================================================================
+       1. ゲームデータ定義（属性色・素材・NPC・家具）
+       ========================================================================= */
+
+    // 5つの感情カラー属性
+    const EMOTIONS = {
+      blue:   { id: 'blue',   name: '青の癒やし', keyword: 'かなしい',   color: '#5b9bd5', teaPrefix: '月影のブルー',     effectText: 'かなしみや憂鬱をそっと溶かす' },
+      red:    { id: 'red',    name: '赤の鎮静',   keyword: 'いらいら',   color: '#e06c75', teaPrefix: '琥珀のルビー',     effectText: 'いらいらや焦りを穏やかに鎮める' },
+      green:  { id: 'green',  name: '緑の深呼吸', keyword: 'くるしい',   color: '#68b684', teaPrefix: '深緑のフォレスト', effectText: '息苦しさや疲れを森の風でほぐす' },
+      purple: { id: 'purple', name: '紫の安らぎ', keyword: 'ふあん',     color: '#b48ead', teaPrefix: '宵闇のラベンダー', effectText: 'ふあんやモヤモヤを優しく包み込む' },
+      yellow: { id: 'yellow', name: '黄の灯火',   keyword: 'むなしい',   color: '#e5c07b', teaPrefix: '陽だまりのハニー', effectText: 'むなしさや無気力に小さな灯をともす' }
+    };
+
+    // 茶葉（右側3種）＆ 森の素材（左側4種）
+    const INGREDIENTS = [
+      // 茶葉3種（category: 'tea'）
+      {
+        id: 'leaf_moon',
+        name: '月影の茶葉',
+        category: 'tea',
+        emoji: '🌿',
+        color: '#5b9bd5',
+        desc: '夜露を浴びた蒼い茶葉。青・紫の力が強い。',
+        scores: { blue: 3, purple: 2, green: 1, red: 0, yellow: 0 }
+      },
+      {
+        id: 'leaf_amber',
+        name: '琥珀の茶葉',
+        category: 'tea',
+        emoji: '🍂',
+        color: '#e06c75',
+        desc: '古い大樹の根元で育つ赤褐色の茶葉。赤・黄の力が強い。',
+        scores: { red: 3, yellow: 2, blue: 0, green: 0, purple: 1 }
+      },
+      {
+        id: 'leaf_dew',
+        name: '朝露の緑茶葉',
+        category: 'tea',
+        emoji: '🍃',
+        color: '#68b684',
+        desc: '苔むす岩間で芽吹く若葉。緑・青の力が強い。',
+        scores: { green: 3, blue: 1, yellow: 1, red: 0, purple: 0 }
+      },
+
+      // 森の素材4種（category: 'forest'）
+      {
+        id: 'mat_mushroom',
+        name: '光るキノコ',
+        category: 'forest',
+        emoji: '🍄',
+        color: '#b48ead',
+        desc: '倒木に群生する幻想的なキノコ。紫・青を深める。',
+        scores: { purple: 3, blue: 2, green: 0, red: 0, yellow: 0 }
+      },
+      {
+        id: 'mat_moss',
+        name: 'ビロード苔',
+        category: 'forest',
+        emoji: '🌱',
+        color: '#68b684',
+        desc: 'ふかふかで香り高い深緑の苔。緑を豊かにする。',
+        scores: { green: 3, purple: 1, blue: 1, red: 0, yellow: 0 }
+      },
+      {
+        id: 'mat_sugar',
+        name: '星屑の砂糖',
+        category: 'forest',
+        emoji: '✨',
+        color: '#e5c07b',
+        desc: '樹液が結晶化した甘い粒。黄・赤を輝かせる。',
+        scores: { yellow: 3, red: 2, green: 0, blue: 0, purple: 0 }
+      },
+      {
+        id: 'mat_flower',
+        name: '森の白花蜜',
+        category: 'forest',
+        emoji: '🌼',
+        color: '#f5e6c8',
+        desc: '地面に咲く小さな白い花の蜜。全体の調和を整える。',
+        scores: { yellow: 2, green: 2, red: 1, blue: 1, purple: 1 }
+      }
+    ];
+
+    // 人ならざるお客様テンプレート（ドット絵SVG生成タイプ＋曖昧な悩みセリフ）
+    const NPC_TYPES = [
+      {
+        id: 'spirit_moss',
+        name: '苔むす森の精霊',
+        spriteType: 'moss_spirit',
+        stories: [
+          {
+            emotion: 'blue',
+            text: '「雨が降っているわけでもないのに、胸の奥がしんと冷えて、理由もなく<span style="color:#5b9bd5;font-weight:bold;">かなしい</span>気持ちになるんだ…。木々の葉音まで遠く聞こえるよ。」',
+            goodReply: '「ふぅ…温かい霧が胸の冷たさを溶かしてくれたみたい。なんだか空を見上げたくなったよ！」',
+            badReply: '「うん、不思議な森の味がして美味しいね。気持ちはまだ少し曇っているけど、落ち着けたよ。」'
+          },
+          {
+            emotion: 'green',
+            text: '「森の空気は澄んでいるはずなのに、なんだか胸がつかえて<span style="color:#68b684;font-weight:bold;">くるしい</span>んだ…。深く息を吸う方法を忘れてしまったみたい。」',
+            goodReply: '「すーっ…はぁっ！森の風がいっぺんに肺へ戻ってきたみたいだ。体がとっても軽いよ！」',
+            badReply: '「優しい香りのお茶だね。まだ少し息は浅いけれど、温かい気持ちになれたよ。」'
+          }
+        ]
+      },
+      {
+        id: 'goblin_lantern',
+        name: 'ランタン持ちの小鬼',
+        spriteType: 'goblin',
+        stories: [
+          {
+            emotion: 'red',
+            text: '「自分でも何が嫌なのか分からないのに、朝からずっと<span style="color:#e06c75;font-weight:bold;">いらいら</span>して尻尾が逆立っちゃうんだ！ランタンの火までパチパチ跳ねてさ…」',
+            goodReply: '「おぉ…トゲトゲしてた気持ちが丸くなったぞ！ランタンの火も穏やかになった。最高の一杯だ！」',
+            badReply: '「へへ、悪くない味だな！まだちょっとムズムズするけど、お前の腕は気に入ったぜ。」'
+          },
+          {
+            emotion: 'yellow',
+            text: '「宝物を集めても、散歩をしても、今日はなんだか心がからっぽで<span style="color:#e5c07b;font-weight:bold;">むなしい</span>気分なんだよなぁ…。何をしてもピンとこないんだ。」',
+            goodReply: '「わっ、お腹の底からぽかぽか光が湧いてきた！よし、もうひと歩きして綺麗な石でも探そうかな！」',
+            badReply: '「甘くて不思議な茶だな。ぼんやりした気分は残ってるけど、ごちそうさま！」'
+          }
+        ]
+      },
+      {
+        id: 'mushroom_folk',
+        name: '胞子まといのキノコ人',
+        spriteType: 'mushroom',
+        stories: [
+          {
+            emotion: 'purple',
+            text: '「深い霧の中に迷い込んだみたいに、根拠もないのにずっと<span style="color:#b48ead;font-weight:bold;">ふあん</span>で落ち着かないんです…。傘がしおれてしまいそうで…」',
+            goodReply: '「ほわぁ…頭の中の霧が晴れて、とても安心しました。今夜はぐっすり眠れそうです…！」',
+            badReply: '「森の香りがして素敵なお茶ですね。ドキドキはまだ少し残っていますが、ありがとう。」'
+          },
+          {
+            emotion: 'blue',
+            text: '「木陰でじっとしていたら、急にひとりで取り残されたような<span style="color:#5b9bd5;font-weight:bold;">かなしい</span>気分が押し寄せてきて…。理由なんてないのに…」',
+            goodReply: '「まぁ…涙が引っ込んで、心がぽっと温まりました。誰かに寄り添ってもらえたみたいです。」',
+            badReply: '「丁寧に入れてくれたのが伝わります。少しだけ気が紛れました、ありがとう。」'
+          }
+        ]
+      },
+      {
+        id: 'horned_beast',
+        name: '枝角の forest 獣人',
+        spriteType: 'beast',
+        stories: [
+          {
+            emotion: 'green',
+            text: '「理由もなく肩に力が入ってしまって、なんだかずっと<span style="color:#68b684;font-weight:bold;">くるしい</span>のだ…。森を走っても、心の重さが取れない。」',
+            goodReply: '「ほう…喉を通った瞬間、肩の力がふっと抜けたぞ。森の深呼吸を思い出した！」',
+            badReply: '「ふむ、奥深い味だな。重さはまだ少し残っているが、悪くない休息になった。」'
+          },
+          {
+            emotion: 'red',
+            text: '「誰に怒っているわけでもないのに、胸の内がざわざわして<span style="color:#e06c75;font-weight:bold;">いらいら</span>が止まらんのだ…。静かに過ごしたいだけなのに。」',
+            goodReply: '「おお…荒れていた波が静かな湖面になったようだ。見事な調合だな、店主。」',
+            badReply: '「香りは良いな。まだ少し熱っぽいが、少し落ち着くことができた。」'
+          }
+        ]
+      },
+      {
+        id: 'wisp_fairy',
+        name: '白花の灯火妖精',
+        spriteType: 'fairy',
+        stories: [
+          {
+            emotion: 'yellow',
+            text: '「羽を動かしていても、なんだか自分が透明になってしまったみたいに<span style="color:#e5c07b;font-weight:bold;">むなしい</span>の…。心の色が薄れたみたい。」',
+            goodReply: '「きゃっ、羽がキラキラ輝きだしたわ！心にも温かい色が戻ってきたみたい！」',
+            badReply: '「ふふ、優しい味のお茶ね。まだ少しぼんやりするけれど、ありがとう。」'
+          },
+          {
+            emotion: 'purple',
+            text: '「明日のことなんて誰にも分からないのに、急に怖くなって<span style="color:#b48ead;font-weight:bold;">ふあん</span>で羽が震えちゃうの…。助けて、店主さん。」',
+            goodReply: '「すっごく落ち着く香り…！もう震えが止まったわ。大丈夫って思える！」',
+            badReply: '「綺麗な色のお茶ね。少しだけ心が和らいだ気がするわ。」'
+          }
+        ]
+      }
+    ];
+
+    // 私室用家具カタログ（Lv.2で解放されるショップ）
+    const FURNITURE_CATALOG = [
+      { id: 'furn_terrarium', name: '苔のガラス瓶テラリウム', price: 60, emoji: '🫙', desc: '小さなシダと光る苔を閉じ込めた瓶。' },
+      { id: 'furn_shroom_lamp', name: '夜光キノコのランプ', price: 90, emoji: '🍄', desc: '柔らかな琥珀色に光るキノコ型ランプ。' },
+      { id: 'furn_skull_flower', name: '白花と森の骨オブジェ', price: 120, emoji: '🌼', desc: '苔むした動物の頭骨に白い花が咲く飾り。' },
+      { id: 'furn_bookshelf', name: '古びた魔導書の本棚', price: 150, emoji: '📚', desc: '植物図鑑や古い地図が詰まった木棚。' },
+      { id: 'furn_herb_rack', name: 'ドライハーブの吊り飾り', price: 80, emoji: '🌿', desc: '部屋中を森の香りで満たす乾燥薬草。' },
+      { id: 'furn_moss_rug', name: 'ふかふかのビロード苔ラグ', price: 110, emoji: '🟢', desc: 'まるで森の地面に寝転ぶような丸いラグ。' }
+    ];
+
+    /* =========================================================================
+       2. ゲーム状態管理（LocalStorageセーブ対応）
+       ========================================================================= */
+    const SAVE_KEY = 'moss_and_kettle_save_v1';
+
+    const DEFAULT_STATE = {
+      day: 1,
+      level: 1,
+      exp: 0,
+      coins: 50,
+      currentRoom: 1, // 0:私室, 1:お店, 2:庭
+      harvestedToday: false,
+      inventory: {
+        leaf_moon: 4,
+        leaf_amber: 4,
+        leaf_dew: 4,
+        mat_mushroom: 3,
+        mat_moss: 3,
+        mat_sugar: 3,
+        mat_flower: 3
+      },
+      recipes: [
+        {
+          id: 'rec_init_1',
+          name: '月影のブルーティー',
+          emotion: 'blue',
+          ingredients: ['leaf_moon', 'mat_mushroom'],
+          createdDay: 1
+        }
+      ],
+      ownedFurniture: [],
+      placedFurniture: [] // { uid, id, x (%), y (%) }
+    };
+
+    let state = JSON.parse(JSON.stringify(DEFAULT_STATE));
+
+    // 当日の営業セッション状態（セーブ対象外の一時状態）
+    let session = {
+      isOpen: false,
+      customersRemaining: 0,
+      servedToday: 0,
+      earnedCoinsToday: 0,
+      earnedExpToday: 0,
+      currentCustomer: null, // { npc, story }
+      brewPot: [], // 投入されたingredientId配列（最大4）
+      lastBrewedResult: null,
+      recipePageIdx: 0,
+      soundEnabled: true
+    };
+
+    /* =========================================================================
+       3. Web Audio API による優しい森の環境音＆多彩な効果音（SE）シンセサイザー
+       ========================================================================= */
+    let audioCtx = null;
+    let ambientTimer = null;
+
+    function initAudio() {
+      if (!audioCtx) {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (AudioContext) {
+          audioCtx = new AudioContext();
+        }
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+      startAmbientChimes();
+    }
+
+    // 森の風鈴・木漏れ日のような優しい環境チャイム（数秒おきにランダム鳴動）
+    function startAmbientChimes() {
+      if (ambientTimer) return;
+      const pentatonic = [523.25, 587.33, 659.25, 783.99, 880.0, 1046.5];
+      ambientTimer = setInterval(() => {
+        if (!session.soundEnabled || !audioCtx || audioCtx.state !== 'running') return;
+        if (Math.random() > 0.55) return;
+
+        const now = audioCtx.currentTime;
+        const freq = pentatonic[Math.floor(Math.random() * pentatonic.length)];
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, now);
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.linearRampToValueAtTime(0.025, now + 0.15);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 2.2);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 2.25);
+      }, 3800);
+    }
+
+    // ホワイトノイズ生成ヘルパー（葉音・湯気・羊皮紙の擦れ音用）
+    function playFilteredNoise(duration, filterType, freqStart, freqEnd, peakGain) {
+      if (!audioCtx) return;
+      const bufferSize = Math.floor(audioCtx.sampleRate * duration);
+      const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < bufferSize; i++) {
+        data[i] = Math.random() * 2 - 1;
+      }
+
+      const noise = audioCtx.createBufferSource();
+      noise.buffer = buffer;
+
+      const filter = audioCtx.createBiquadFilter();
+      filter.type = filterType;
+      const now = audioCtx.currentTime;
+      filter.frequency.setValueAtTime(freqStart, now);
+      filter.frequency.exponentialRampToValueAtTime(Math.max(40, freqEnd), now + duration);
+
+      const gain = audioCtx.createGain();
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.linearRampToValueAtTime(peakGain, now + duration * 0.2);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+      noise.connect(filter);
+      filter.connect(gain);
+      gain.connect(audioCtx.destination);
+      noise.start(now);
+      noise.stop(now + duration);
+    }
+
+    function playSound(type) {
+      if (!session.soundEnabled) return;
+      initAudio();
+      if (!audioCtx) return;
+
+      const now = audioCtx.currentTime;
+
+      if (type === 'click') {
+        // 木のボタンを叩く温かみのある「コツッ」音
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(320, now);
+        osc.frequency.exponentialRampToValueAtTime(140, now + 0.065);
+        gain.gain.setValueAtTime(0.11, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 0.07);
+
+      } else if (type === 'doorbell') {
+        // お店の扉の真鍮ベル「カランコロン♪」（開店・来店時）
+        const notes = [987.77, 1318.51, 1174.66]; // B5 -> E6 -> D6
+        notes.forEach((f, idx) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(f, now + idx * 0.14);
+          gain.gain.setValueAtTime(0.001, now + idx * 0.14);
+          gain.gain.linearRampToValueAtTime(0.09, now + idx * 0.14 + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.0005, now + idx * 0.14 + 0.7);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now + idx * 0.14);
+          osc.stop(now + idx * 0.14 + 0.75);
+        });
+
+      } else if (type === 'bubble_pop') {
+        // フキダシや会話が開く「ポコッ」という柔らかい音
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(420, now);
+        osc.frequency.exponentialRampToValueAtTime(760, now + 0.09);
+        gain.gain.setValueAtTime(0.1, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 0.1);
+
+      } else if (type === 'drop') {
+        // ティーポットに素材を入れる「ポチャン・コポコポ♪」音
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(340, now);
+        osc.frequency.exponentialRampToValueAtTime(690, now + 0.12);
+        gain.gain.setValueAtTime(0.14, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 0.16);
+
+        // 小さな泡の余韻
+        const osc2 = audioCtx.createOscillator();
+        const gain2 = audioCtx.createGain();
+        osc2.type = 'sine';
+        osc2.frequency.setValueAtTime(580, now + 0.09);
+        osc2.frequency.exponentialRampToValueAtTime(920, now + 0.18);
+        gain2.gain.setValueAtTime(0.07, now + 0.09);
+        gain2.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+        osc2.connect(gain2);
+        gain2.connect(audioCtx.destination);
+        osc2.start(now + 0.09);
+        osc2.stop(now + 0.2);
+
+      } else if (type === 'harvest') {
+        // 庭で茶葉や苔を摘む「ササッ、キラリン♪」音
+        playFilteredNoise(0.28, 'bandpass', 1800, 3200, 0.12);
+        [659.25, 880.0, 1174.66].forEach((f, idx) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(f, now + 0.12 + idx * 0.06);
+          gain.gain.setValueAtTime(0.07, now + 0.12 + idx * 0.06);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12 + idx * 0.06 + 0.35);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now + 0.12 + idx * 0.06);
+          osc.stop(now + 0.12 + idx * 0.06 + 0.36);
+        });
+
+      } else if (type === 'magic') {
+        // 完成時の「シュワァ〜…キラキラハープ和音」
+        playFilteredNoise(0.75, 'bandpass', 900, 2600, 0.1);
+        const freqs = [523.25, 659.25, 783.99, 987.77, 1318.51];
+        freqs.forEach((f, idx) => {
+          const o = audioCtx.createOscillator();
+          const g = audioCtx.createGain();
+          o.type = 'triangle';
+          o.frequency.setValueAtTime(f, now + idx * 0.09);
+          g.gain.setValueAtTime(0.09, now + idx * 0.09);
+          g.gain.exponentialRampToValueAtTime(0.0008, now + idx * 0.09 + 0.75);
+          o.connect(g);
+          g.connect(audioCtx.destination);
+          o.start(now + idx * 0.09);
+          o.stop(now + idx * 0.09 + 0.78);
+        });
+
+      } else if (type === 'page') {
+        // 古びた羊皮紙のレシピ本をめくる「サワッ…」音
+        playFilteredNoise(0.18, 'bandpass', 1200, 600, 0.13);
+
+      } else if (type === 'place') {
+        // 私室に家具を置く温かい木の音「コトッ」
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(190, now);
+        osc.frequency.exponentialRampToValueAtTime(85, now + 0.11);
+        gain.gain.setValueAtTime(0.16, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 0.13);
+
+      } else if (type === 'coin') {
+        // コイン獲得の「チャリン♪」
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(987.77, now);
+        osc.frequency.setValueAtTime(1318.51, now + 0.075);
+        gain.gain.setValueAtTime(0.1, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.32);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 0.34);
+
+      } else if (type === 'levelup') {
+        // 店主レベルアップ時の優しい森のファンファーレ
+        const notes = [523.25, 659.25, 783.99, 1046.5, 1318.51];
+        notes.forEach((f, idx) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(f, now + idx * 0.11);
+          gain.gain.setValueAtTime(0.11, now + idx * 0.11);
+          gain.gain.exponentialRampToValueAtTime(0.0008, now + idx * 0.11 + 0.65);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now + idx * 0.11);
+          osc.stop(now + idx * 0.11 + 0.68);
+        });
+      }
+    }
+
+    function playSound(type) {
+      if (!session.soundEnabled) return;
+      initAudio();
+      if (!audioCtx) return;
+
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+
+      if (type === 'click') {
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(520, now);
+        osc.frequency.exponentialRampToValueAtTime(680, now + 0.08);
+        gain.gain.setValueAtTime(0.08, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+        osc.start(now);
+        osc.stop(now + 0.09);
+      } else if (type === 'drop') {
+        // ポットに素材を入れる「ポチャン♪」音
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(360, now);
+        osc.frequency.exponentialRampToValueAtTime(720, now + 0.14);
+        gain.gain.setValueAtTime(0.14, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+        osc.start(now);
+        osc.stop(now + 0.18);
+      } else if (type === 'magic') {
+        // 完成時のキラキラ和音
+        const freqs = [523.25, 659.25, 783.99, 1046.5];
+        freqs.forEach((f, idx) => {
+          const o = audioCtx.createOscillator();
+          const g = audioCtx.createGain();
+          o.type = 'triangle';
+          o.frequency.setValueAtTime(f, now + idx * 0.08);
+          g.gain.setValueAtTime(0.09, now + idx * 0.08);
+          g.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.08 + 0.55);
+          o.connect(g);
+          g.connect(audioCtx.destination);
+          o.start(now + idx * 0.08);
+          o.stop(now + idx * 0.08 + 0.55);
+        });
+      } else if (type === 'page') {
+        // ページをめくる柔らかな音
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(240, now);
+        osc.frequency.linearRampToValueAtTime(160, now + 0.12);
+        gain.gain.setValueAtTime(0.09, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.13);
+        osc.start(now);
+        osc.stop(now + 0.13);
+      } else if (type === 'coin') {
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(880, now);
+        osc.frequency.setValueAtTime(1174.66, now + 0.07);
+        gain.gain.setValueAtTime(0.1, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+        osc.start(now);
+        osc.stop(now + 0.25);
+      }
+    }
+
+    /* =========================================================================
+       4. ドット絵風SVGスプライト生成関数（人ならざる客＆完成紅茶）
+       ========================================================================= */
+    function renderNpcSvg(spriteType) {
+      switch (spriteType) {
+        case 'moss_spirit':
+          // 苔むす森の精霊（丸っこい緑の精霊＋頭に白い花と葉っぱ）
+          return `
+            <svg viewBox="0 0 64 64" class="w-full h-full pixel-art">
+              <ellipse cx="32" cy="58" rx="18" ry="4" fill="rgba(0,0,0,0.35)" />
+              <!-- 胴体 -->
+              <path d="M18,54 Q14,34 22,24 Q32,18 42,24 Q50,34 46,54 Z" fill="#4f7344" stroke="#1f301b" stroke-width="2" />
+              <path d="M22,52 Q20,38 26,30 Q32,26 38,30 Q44,38 42,52 Z" fill="#6b965c" />
+              <!-- 頭の葉と白い花 -->
+              <path d="M32,20 Q24,10 18,14 Q24,20 32,20 Z" fill="#88b874" />
+              <circle cx="38" cy="17" r="3" fill="#f7f5eb" />
+              <circle cx="42" cy="19" r="3" fill="#f7f5eb" />
+              <circle cx="39" cy="21" r="2.5" fill="#e8b848" />
+              <!-- 優しい目 -->
+              <rect x="25" y="34" width="3" height="5" rx="1.5" fill="#182216" />
+              <rect x="36" y="34" width="3" height="5" rx="1.5" fill="#182216" />
+              <circle cx="26" cy="35" r="1" fill="#ffffff" />
+              <circle cx="37" cy="35" r="1" fill="#ffffff" />
+            </svg>`;
+        case 'goblin':
+          // ランタン持ちの小鬼（尖った耳・茶色いフード・小さなランタン）
+          return `
+            <svg viewBox="0 0 64 64" class="w-full h-full pixel-art">
+              <ellipse cx="32" cy="58" rx="18" ry="4" fill="rgba(0,0,0,0.35)" />
+              <!-- マント -->
+              <path d="M16,55 L22,32 L42,32 L48,55 Z" fill="#5c3d28" stroke="#24160d" stroke-width="2" />
+              <!-- 長い耳 -->
+              <polygon points="18,26 8,22 17,31" fill="#7c9c6b" stroke="#263620" stroke-width="1.5" />
+              <polygon points="46,26 56,22 47,31" fill="#7c9c6b" stroke="#263620" stroke-width="1.5" />
+              <!-- 顔 -->
+              <circle cx="32" cy="27" r="12" fill="#89ab76" stroke="#263620" stroke-width="2" />
+              <!-- フード -->
+              <path d="M19,24 Q32,10 45,24 Q32,18 19,24 Z" fill="#3e543a" />
+              <!-- 目 -->
+              <circle cx="28" cy="27" r="2.2" fill="#24160d" />
+              <circle cx="36" cy="27" r="2.2" fill="#24160d" />
+              <!-- 手持ちランタン -->
+              <rect x="46" y="38" width="8" height="10" rx="2" fill="#ffd269" stroke="#3b281c" stroke-width="1.5" />
+              <circle cx="50" cy="43" r="8" fill="#ffd269" opacity="0.35" />
+            </svg>`;
+        case 'mushroom':
+          // 胞子まといのキノコ人（大きな赤い斑点傘・白い軸）
+          return `
+            <svg viewBox="0 0 64 64" class="w-full h-full pixel-art">
+              <ellipse cx="32" cy="58" rx="16" ry="4" fill="rgba(0,0,0,0.35)" />
+              <!-- 白い体 -->
+              <path d="M23,55 Q22,38 26,32 L38,32 Q42,38 41,55 Z" fill="#efe6d2" stroke="#5c4938" stroke-width="2" />
+              <!-- 大きなキノコ傘 -->
+              <path d="M10,33 Q12,12 32,12 Q52,12 54,33 Q32,37 10,33 Z" fill="#b85d43" stroke="#3d1e15" stroke-width="2" />
+              <!-- 傘の模様 -->
+              <circle cx="22" cy="22" r="3" fill="#f5ebd6" />
+              <circle cx="34" cy="18" r="3.5" fill="#f5ebd6" />
+              <circle cx="43" cy="24" r="2.5" fill="#f5ebd6" />
+              <!-- つぶらな瞳 -->
+              <circle cx="28" cy="40" r="2" fill="#2c2117" />
+              <circle cx="36" cy="40" r="2" fill="#2c2117" />
+            </svg>`;
+        case 'beast':
+          // 枝角の獣人（木の枝のような角・もふもふの襟巻き）
+          return `
+            <svg viewBox="0 0 64 64" class="w-full h-full pixel-art">
+              <ellipse cx="32" cy="58" rx="19" ry="4" fill="rgba(0,0,0,0.35)" />
+              <!-- 枝角 -->
+              <path d="M23,20 L16,8 M19,14 L13,13" stroke="#6d4c35" stroke-width="2.5" stroke-linecap="round" />
+              <path d="M41,20 L48,8 M45,14 L51,13" stroke="#6d4c35" stroke-width="2.5" stroke-linecap="round" />
+              <!-- 胴体 -->
+              <path d="M17,55 L21,31 L43,31 L47,55 Z" fill="#3a2c22" stroke="#1c140e" stroke-width="2" />
+              <!-- 顔 -->
+              <rect x="21" y="18" width="22" height="18" rx="8" fill="#4f3d30" stroke="#1c140e" stroke-width="2" />
+              <!-- 苔の襟巻き -->
+              <path d="M19,33 Q32,39 45,33" stroke="#5a824e" stroke-width="5" stroke-linecap="round" />
+              <!-- 光る瞳 -->
+              <circle cx="27" cy="26" r="2.2" fill="#f5c678" />
+              <circle cx="37" cy="26" r="2.2" fill="#f5c678" />
+            </svg>`;
+        default:
+          // 白花の灯火妖精
+          return `
+            <svg viewBox="0 0 64 64" class="w-full h-full pixel-art">
+              <ellipse cx="32" cy="58" rx="14" ry="3.5" fill="rgba(0,0,0,0.3)" />
+              <!-- 羽 -->
+              <ellipse cx="18" cy="30" rx="10" ry="6" transform="rotate(-20 18 30)" fill="#d5e8d4" opacity="0.75" />
+              <ellipse cx="46" cy="30" rx="10" ry="6" transform="rotate(20 46 30)" fill="#d5e8d4" opacity="0.75" />
+              <!-- ワンピース -->
+              <path d="M24,52 L28,32 L36,32 L40,52 Z" fill="#688761" stroke="#243321" stroke-width="1.5" />
+              <!-- 頭と花冠 -->
+              <circle cx="32" cy="24" r="9" fill="#f7ebd4" stroke="#4a3728" stroke-width="1.5" />
+              <circle cx="27" cy="15" r="3" fill="#ffffff" />
+              <circle cx="32" cy="14" r="3" fill="#ffffff" />
+              <circle cx="37" cy="15" r="3" fill="#ffffff" />
+              <circle cx="29" cy="24" r="1.8" fill="#2c2117" />
+              <circle cx="35" cy="24" r="1.8" fill="#2c2117" />
+            </svg>`;
+      }
+    }
+
+    function renderTeaCupSvg(emotionId) {
+      const emo = EMOTIONS[emotionId] || EMOTIONS.blue;
+      return `
+        <svg viewBox="0 0 120 120" class="w-24 h-24 drop-shadow-md">
+          <!-- 湯気 -->
+          <path d="M45,35 Q40,22 48,14" fill="none" stroke="${emo.color}" stroke-width="3" stroke-linecap="round" opacity="0.75" />
+          <path d="M62,32 Q68,18 60,10" fill="none" stroke="${emo.color}" stroke-width="3" stroke-linecap="round" opacity="0.75" />
+          <path d="M78,36 Q74,24 81,16" fill="none" stroke="${emo.color}" stroke-width="3" stroke-linecap="round" opacity="0.75" />
+          <!-- ソーサー -->
+          <ellipse cx="60" cy="92" rx="44" ry="10" fill="#5c3d28" stroke="#2c1d13" stroke-width="2" />
+          <!-- カップ取っ手 -->
+          <path d="M88,54 Q106,54 104,70 Q102,82 86,80" fill="none" stroke="#d5c5a3" stroke-width="6" stroke-linecap="round" />
+          <!-- カップ本体 -->
+          <path d="M30,48 L90,48 Q88,88 60,88 Q32,88 30,48 Z" fill="#efe6d2" stroke="#5c3d28" stroke-width="2.5" />
+          <!-- 中の紅茶液（感情カラー） -->
+          <ellipse cx="60" cy="49" rx="27" ry="6" fill="${emo.color}" />
+          <!-- 浮かぶ小さな花 -->
+          <circle cx="60" cy="49" r="3" fill="#fff9e6" />
+        </svg>`;
+    }
+
+    /* =========================================================================
+       5. セーブ＆ロード・経験値計算
+       ========================================================================= */
+    function saveGame() {
+      try {
+        localStorage.setItem(SAVE_KEY, JSON.stringify(state));
+      } catch (e) {
+        console.warn('Save failed:', e);
+      }
+    }
+
+    function loadGame() {
+      try {
+        const raw = localStorage.getItem(SAVE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state = Object.assign(JSON.parse(JSON.stringify(DEFAULT_STATE)), parsed);
+          return true;
+        }
+      } catch (e) {
+        console.warn('Load failed:', e);
+      }
+      return false;
+    }
+
+    function getExpNeededForLevel(lvl) {
+      return lvl * 60; // Lv1->60, Lv2->120, Lv3->180, Lv4->240
+    }
+
+    function getDailyCustomerQuota() {
+      // Lv.1は3人、レベルアップごとに+1人、最大Lv.5で7人
+      return Math.min(7, 2 + state.level);
+    }
+
+    function showToast(msg) {
+      const box = document.getElementById('toast-box');
+      const text = document.getElementById('toast-text');
+      text.textContent = msg;
+      box.classList.remove('opacity-0', '-translate-y-2');
+      box.classList.add('opacity-100', 'translate-y-0');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        box.classList.remove('opacity-100', 'translate-y-0');
+        box.classList.add('opacity-0', '-translate-y-2');
+      }, 2400);
+    }
+
+    /* =========================================================================
+       6. 画面初期化・HUD＆3画面スライド制御
+       ========================================================================= */
+    window.onload = function () {
+      // セーブデータの有無確認
+      if (localStorage.getItem(SAVE_KEY)) {
+        document.getElementById('btn-continue-game').classList.remove('hidden');
+      }
+
+      // タイトルボタンイベント
+      document.getElementById('btn-new-game').addEventListener('click', () => {
+        playSound('click');
+        state = JSON.parse(JSON.stringify(DEFAULT_STATE));
+        saveGame();
+        enterMainGame();
+      });
+
+      document.getElementById('btn-continue-game').addEventListener('click', () => {
+        playSound('click');
+        loadGame();
+        enterMainGame();
+      });
+
+      // 上部バーボタン
+      document.getElementById('btn-open-recipe-book').addEventListener('click', () => {
+        playSound('page');
+        openRecipeBook(false);
+      });
+
+      document.getElementById('btn-open-shop').addEventListener('click', () => {
+        playSound('click');
+        openFurnitureShop();
+      });
+
+      document.getElementById('btn-toggle-sound').addEventListener('click', () => {
+        session.soundEnabled = !session.soundEnabled;
+        document.getElementById('btn-toggle-sound').textContent = session.soundEnabled ? '🔊' : '🔇';
+        if (session.soundEnabled) playSound('click');
+      });
+
+      // 開店・閉店ボタン
+      document.getElementById('btn-toggle-open').addEventListener('click', handleToggleOpenClick);
+
+      // ADV画面ボタン
+      document.getElementById('customer-bubble-btn').addEventListener('click', openAdvModal);
+      document.getElementById('btn-adv-accept').addEventListener('click', startBrewingFromAdv);
+      document.getElementById('btn-adv-decline').addEventListener('click', declineCustomerFromAdv);
+
+      // 調合画面ボタン
+      document.getElementById('btn-brew-reset').addEventListener('click', () => {
+        playSound('click');
+        resetBrewPot();
+      });
+      document.getElementById('btn-brew-finish').addEventListener('click', finishBrewing);
+
+      // 完成モーダルボタン
+      document.getElementById('btn-save-recipe').addEventListener('click', saveCurrentRecipe);
+      document.getElementById('btn-serve-tea').addEventListener('click', serveBrewedTea);
+      document.getElementById('btn-feedback-next').addEventListener('click', closeFeedbackAndNextCustomer);
+
+      // 庭の収穫ボタン
+      document.getElementById('btn-harvest-garden').addEventListener('click', harvestGarden);
+
+      // ティーポットのドラッグ＆ドロップ設定
+      setupTeapotDropzone();
+
+      // スワイプによる部屋移動サポート
+      setupRoomSwipe();
+
+      // 胞子パーティクル生成
+      spawnForestSpores();
+    };
+
+    function spawnForestSpores() {
+      const container = document.getElementById('app');
+      for (let i = 0; i < 16; i++) {
+        const s = document.createElement('div');
+        s.className = 'spore';
+        const size = 3 + Math.random() * 4;
+        s.style.width = size + 'px';
+        s.style.height = size + 'px';
+        s.style.left = Math.random() * 100 + 'vw';
+        s.style.top = (30 + Math.random() * 70) + 'vh';
+        s.style.animationDuration = (6 + Math.random() * 7) + 's';
+        s.style.animationDelay = (-Math.random() * 8) + 's';
+        container.appendChild(s);
+      }
+    }
+
+    function enterMainGame() {
+      document.getElementById('title-screen').classList.add('hidden');
+      document.getElementById('main-game').classList.remove('hidden');
+      switchRoom(1); // 真ん中「お店」からスタート
+      refreshAllUI();
+    }
+
+    function refreshAllUI() {
+      // HUD更新
+      document.getElementById('hud-day').textContent = state.day;
+      document.getElementById('hud-level').textContent = state.level;
+      document.getElementById('hud-coins').textContent = state.coins;
+
+      if (state.level >= 5) {
+        document.getElementById('hud-level-max').classList.remove('hidden');
+        document.getElementById('hud-exp-bar').style.width = '100%';
+      } else {
+        document.getElementById('hud-level-max').classList.add('hidden');
+        const needed = getExpNeededForLevel(state.level);
+        const pct = Math.min(100, Math.round((state.exp / needed) * 100));
+        document.getElementById('hud-exp-bar').style.width = pct + '%';
+      }
+
+      // Lv.2以上で家具ショップボタン解放
+      const shopBtn = document.getElementById('btn-open-shop');
+      if (state.level >= 2) {
+        shopBtn.classList.remove('hidden');
+        document.getElementById('private-room-hint').textContent = '✨ 右上の「家具屋」で新しい家具を購入できます';
+      } else {
+        shopBtn.classList.add('hidden');
+      }
+
+      renderShopView();
+      renderGardenView();
+      renderPrivateRoomView();
+    }
+
+    // 3画面スライダー移動（0:私室, 1:お店, 2:庭）
+    function switchRoom(index) {
+      state.currentRoom = Math.max(0, Math.min(2, index));
+      const track = document.getElementById('rooms-track');
+      track.style.transform = `translateX(-${state.currentRoom * 100}vw)`;
+
+      // 左右ナビボタン表示制御
+      const btnLeft = document.getElementById('btn-nav-left');
+      const btnRight = document.getElementById('btn-nav-right');
+      const leftLabel = document.getElementById('nav-left-label');
+      const rightLabel = document.getElementById('nav-right-label');
+
+      if (state.currentRoom === 0) {
+        btnLeft.classList.add('hidden');
+        btnRight.classList.remove('hidden');
+        rightLabel.textContent = 'お店';
+      } else if (state.currentRoom === 1) {
+        btnLeft.classList.remove('hidden');
+        btnRight.classList.remove('hidden');
+        leftLabel.textContent = '私室';
+        rightLabel.textContent = '庭';
+      } else {
+        btnLeft.classList.remove('hidden');
+        btnRight.classList.add('hidden');
+        leftLabel.textContent = 'お店';
+      }
+
+      // 上部ドット更新
+      [0, 1, 2].forEach(i => {
+        const dot = document.getElementById(`room-dot-${i}`);
+        if (dot) {
+          if (i === state.currentRoom) {
+            dot.classList.add('font-bold', 'text-[#f5c678]');
+            dot.classList.remove('opacity-50');
+          } else {
+            dot.classList.remove('font-bold', 'text-[#f5c678]');
+            dot.classList.add('opacity-50');
+          }
+        }
+      });
+    }
+
+    function moveRoom(delta) {
+      playSound('click');
+      switchRoom(state.currentRoom + delta);
+    }
+
+    function setupRoomSwipe() {
+      let startX = 0;
+      const track = document.getElementById('rooms-track');
+      track.addEventListener('touchstart', (e) => {
+        if (e.target.closest('.placed-furniture-item')) return;
+        startX = e.touches[0].clientX;
+      }, { passive: true });
+
+      track.addEventListener('touchend', (e) => {
+        if (!startX) return;
+        const diff = e.changedTouches[0].clientX - startX;
+        if (Math.abs(diff) > 65) {
+          if (diff > 0 && state.currentRoom > 0) moveRoom(-1);
+          else if (diff < 0 && state.currentRoom < 2) moveRoom(1);
+        }
+        startX = 0;
+      }, { passive: true });
+    }
+
+    /* =========================================================================
+       7. お店（ホーム画面）＆ お客様来店ロジック
+       ========================================================================= */
+    function handleToggleOpenClick() {
+      if (!session.isOpen) {
+        // 開店処理
+        playSound('doorbell');
+        const quota = getDailyCustomerQuota();
+        session.isOpen = true;
+        session.customersRemaining = quota;
+        session.servedToday = 0;
+        session.earnedCoinsToday = 0;
+        session.earnedExpToday = 0;
+        spawnNextCustomer();
+        renderShopView();
+        showToast(`🏮 開店しました！本日は${quota}名のお客様が訪れます`);
+      } else {
+        playSound('click');
+        // 開店中にタップした場合：客が残っていれば確認ポップアップ、いなければそのまま閉店
+        if (session.currentCustomer || session.customersRemaining > 0) {
+          document.getElementById('close-confirm-modal').classList.remove('hidden');
+        } else {
+          finishDayAndShowResult();
+        }
+      }
+    }
+
+    function hideCloseConfirm() {
+      playSound('click');
+      document.getElementById('close-confirm-modal').classList.add('hidden');
+    }
+
+    function confirmCloseShop() {
+      playSound('click');
+      document.getElementById('close-confirm-modal').classList.add('hidden');
+      finishDayAndShowResult();
+    }
+
+    function spawnNextCustomer() {
+      if (session.customersRemaining <= 0) {
+        session.currentCustomer = null;
+        return;
+      }
+      // ランダムな人ならざるNPCと悩みを選択
+      const npc = NPC_TYPES[Math.floor(Math.random() * NPC_TYPES.length)];
+      const story = npc.stories[Math.floor(Math.random() * npc.stories.length)];
+      session.currentCustomer = { npc, story };
+    }
+
+    function renderShopView() {
+      const openBadge = document.getElementById('shop-open-badge');
+      const queueText = document.getElementById('shop-queue-text');
+      const toggleBtn = document.getElementById('btn-toggle-open');
+      const stage = document.getElementById('customer-stage');
+      const placeholder = document.getElementById('shop-closed-placeholder');
+
+      if (!session.isOpen) {
+        openBadge.textContent = '🌙 準備中（閉店）';
+        openBadge.className = 'px-2.5 py-0.5 rounded-full bg-[#2d3e2e] text-[#a9c49b] border border-[#688761] font-bold';
+        queueText.textContent = '「開店する」を押してお客様を迎えましょう';
+        toggleBtn.innerHTML = '<span>🏮 開店する</span>';
+        toggleBtn.className = 'amber-btn px-7 py-3 rounded-xl font-bold text-base sm:text-lg flex items-center gap-2';
+        stage.classList.add('hidden');
+        placeholder.classList.remove('hidden');
+      } else {
+        openBadge.textContent = '✨ 営業中';
+        openBadge.className = 'px-2.5 py-0.5 rounded-full bg-[#9e6218] text-[#fff8e6] border border-[#f5c678] font-bold';
+        toggleBtn.innerHTML = '<span>🚪 閉店して1日を終える</span>';
+        toggleBtn.className = 'goblin-btn px-6 py-3 rounded-xl font-bold text-sm sm:text-base flex items-center gap-2';
+
+        if (session.currentCustomer) {
+          queueText.textContent = `本日残り ${session.customersRemaining} 名のお客様`;
+          stage.classList.remove('hidden');
+          placeholder.classList.add('hidden');
+          document.getElementById('customer-sprite-container').innerHTML = renderNpcSvg(session.currentCustomer.npc.spriteType);
+          document.getElementById('customer-name-tag').textContent = session.currentCustomer.npc.name;
+        } else {
+          queueText.textContent = '本日のお客様はすべてお帰りになりました！';
+          stage.classList.add('hidden');
+          placeholder.classList.remove('hidden');
+          placeholder.innerHTML = `
+            <p class="text-sm sm:text-base text-[#f5c678] font-bold mb-1">本日のお客様対応が完了しました！</p>
+            <p class="text-xs text-[#e8dec8]">下の「閉店して1日を終える」ボタンで1日の記録をセーブしましょう。</p>
+          `;
+        }
+      }
+    }
+
+    /* =========================================================================
+       8. ADV会話パート
+       ========================================================================= */
+    function openAdvModal() {
+      if (!session.currentCustomer) return;
+      playSound('bubble_pop');
+      const { npc, story } = session.currentCustomer;
+      document.getElementById('adv-npc-sprite').innerHTML = renderNpcSvg(npc.spriteType);
+      document.getElementById('adv-npc-name').textContent = npc.name;
+      document.getElementById('adv-dialogue-text').innerHTML = story.text;
+      document.getElementById('adv-modal').classList.remove('hidden');
+    }
+
+    function declineCustomerFromAdv() {
+      playSound('click');
+      document.getElementById('adv-modal').classList.add('hidden');
+      showToast(`${session.currentCustomer.npc.name}は静かに森へ帰っていきました…`);
+      session.customersRemaining--;
+      spawnNextCustomer();
+      if (session.currentCustomer) {
+        setTimeout(() => playSound('doorbell'), 350);
+      }
+      renderShopView();
+    }
+
+    function startBrewingFromAdv() {
+      playSound('click');
+      document.getElementById('adv-modal').classList.add('hidden');
+      openBrewingScreen();
+    }
+
+    /* =========================================================================
+       9. 紅茶調合ミニゲーム（ドラッグ＆ドロップ / タップ対応）
+       ========================================================================= */
+    function openBrewingScreen() {
+      const { npc, story } = session.currentCustomer;
+      session.brewPot = [];
+
+      // 奥のNPCとフキダシ設定
+      document.getElementById('brew-npc-sprite').innerHTML = renderNpcSvg(npc.spriteType);
+      const reminder = document.getElementById('brew-npc-reminder');
+      reminder.innerHTML = story.text;
+      reminder.classList.remove('hidden');
+
+      renderBrewIngredients();
+      updateBrewPotVisuals();
+      document.getElementById('brewing-screen').classList.remove('hidden');
+    }
+
+    function toggleBrewReminder() {
+      playSound('click');
+      const el = document.getElementById('brew-npc-reminder');
+      el.classList.toggle('hidden');
+    }
+
+    function renderBrewIngredients() {
+      const leftBox = document.getElementById('brew-left-ingredients');
+      const rightBox = document.getElementById('brew-right-tealeaves');
+      leftBox.innerHTML = '';
+      rightBox.innerHTML = '';
+
+      INGREDIENTS.forEach(item => {
+        // ポットに仮投入中の数を差し引いた残り所持数
+        const usedInPot = session.brewPot.filter(id => id === item.id).length;
+        const available = (state.inventory[item.id] || 0) - usedInPot;
+
+        const card = document.createElement('div');
+        card.className = `p-2 rounded-lg border transition-all flex items-center justify-between gap-1.5 ${
+          available > 0
+            ? 'bg-[#2a1c13] border-[#75533b] hover:border-[#e8a848] cursor-grab active:cursor-grabbing shadow'
+            : 'bg-[#1a120c] border-[#3b281c] opacity-40 cursor-not-allowed'
+        }`;
+
+        card.innerHTML = `
+          <div class="flex items-center gap-1.5 min-w-0">
+            <span class="text-xl sm:text-2xl shrink-0">${item.emoji}</span>
+            <div class="min-w-0">
+              <div class="text-xs font-bold text-[#f3e6cc] truncate">${item.name}</div>
+              <div class="text-[10px] text-[#c8b896] truncate hidden sm:block">${item.desc}</div>
+            </div>
+          </div>
+          <span class="px-1.5 py-0.5 rounded bg-black/50 text-[11px] font-pixel text-[#ffd97d] shrink-0">×${available}</span>
+        `;
+
+        if (available > 0) {
+          // タップ投入
+          card.addEventListener('click', () => addIngredientToPot(item.id));
+
+          // HTML5 ドラッグ＆ドロップ
+          card.setAttribute('draggable', 'true');
+          card.addEventListener('dragstart', (e) => {
+            e.dataTransfer.setData('text/plain', item.id);
+          });
+
+          // スマホ・タブレット向けタッチドラッグ対応
+          setupTouchDragIngredient(card, item);
+        }
+
+        if (item.category === 'tea') {
+          rightBox.appendChild(card);
+        } else {
+          leftBox.appendChild(card);
+        }
+      });
+    }
+
+    function setupTouchDragIngredient(el, item) {
+      let ghost = null;
+      el.addEventListener('touchstart', (e) => {
+        const touch = e.touches[0];
+        ghost = document.createElement('div');
+        ghost.className = 'dragging-ghost text-3xl bg-[#3b281c] p-2 rounded-full border-2 border-[#e8a848]';
+        ghost.textContent = item.emoji;
+        ghost.style.left = touch.clientX + 'px';
+        ghost.style.top = touch.clientY + 'px';
+        document.body.appendChild(ghost);
+      }, { passive: true });
+
+      el.addEventListener('touchmove', (e) => {
+        if (!ghost) return;
+        const touch = e.touches[0];
+        ghost.style.left = touch.clientX + 'px';
+        ghost.style.top = touch.clientY + 'px';
+      }, { passive: true });
+
+      el.addEventListener('touchend', (e) => {
+        if (!ghost) return;
+        const touch = e.changedTouches[0];
+        ghost.remove();
+        ghost = null;
+
+        const dropzone = document.getElementById('teapot-dropzone').getBoundingClientRect();
+        if (
+          touch.clientX >= dropzone.left &&
+          touch.clientX <= dropzone.right &&
+          touch.clientY >= dropzone.top &&
+          touch.clientY <= dropzone.bottom
+        ) {
+          addIngredientToPot(item.id);
+        }
+      });
+    }
+
+    function setupTeapotDropzone() {
+      const dz = document.getElementById('teapot-dropzone');
+      dz.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        dz.classList.add('border-[#e8a848]', 'bg-[#3b281c]/80', 'scale-105');
+      });
+      dz.addEventListener('dragleave', () => {
+        dz.classList.remove('border-[#e8a848]', 'bg-[#3b281c]/80', 'scale-105');
+      });
+      dz.addEventListener('drop', (e) => {
+        e.preventDefault();
+        dz.classList.remove('border-[#e8a848]', 'bg-[#3b281c]/80', 'scale-105');
+        const id = e.dataTransfer.getData('text/plain');
+        if (id) addIngredientToPot(id);
+      });
+    }
+
+    function addIngredientToPot(ingredientId) {
+      if (session.brewPot.length >= 4) {
+        showToast('ポットには最大4つまで素材を入れられます');
+        return;
+      }
+      const used = session.brewPot.filter(id => id === ingredientId).length;
+      if ((state.inventory[ingredientId] || 0) <= used) {
+        showToast('その素材の在庫が足りません');
+        return;
+      }
+
+      playSound('drop');
+      session.brewPot.push(ingredientId);
+      renderBrewIngredients();
+      updateBrewPotVisuals();
+    }
+
+    function resetBrewPot() {
+      session.brewPot = [];
+      renderBrewIngredients();
+      updateBrewPotVisuals();
+    }
+
+    function calculateBrewScores(ingredientIds) {
+      const totals = { blue: 0, red: 0, green: 0, purple: 0, yellow: 0 };
+      ingredientIds.forEach(id => {
+        const item = INGREDIENTS.find(x => x.id === id);
+        if (item) {
+          Object.keys(totals).forEach(k => {
+            totals[k] += item.scores[k] || 0;
+          });
+        }
+      });
+      return totals;
+    }
+
+    function getDominantEmotion(totals) {
+      let bestKey = 'blue';
+      let maxVal = -1;
+      Object.entries(totals).forEach(([k, v]) => {
+        if (v > maxVal) {
+          maxVal = v;
+          bestKey = k;
+        }
+      });
+      return maxVal > 0 ? bestKey : null;
+    }
+
+    function updateBrewPotVisuals() {
+      // スロット更新
+      const slotsEl = document.getElementById('teapot-slots');
+      slotsEl.innerHTML = '';
+      for (let i = 0; i < 4; i++) {
+        const id = session.brewPot[i];
+        const span = document.createElement('span');
+        if (id) {
+          const item = INGREDIENTS.find(x => x.id === id);
+          span.className = 'w-8 h-8 rounded-full bg-[#3b281c] border-2 border-[#e8a848] flex items-center justify-center text-base shadow';
+          span.textContent = item.emoji;
+        } else {
+          span.className = 'w-8 h-8 rounded-full bg-black/40 border border-[#6d4c35] flex items-center justify-center text-xs text-[#8c7a60]';
+          span.textContent = i + 1;
+        }
+        slotsEl.appendChild(span);
+      }
+
+      // 感情カラーメーター更新
+      const totals = calculateBrewScores(session.brewPot);
+      const sum = Object.values(totals).reduce((a, b) => a + b, 0);
+      const meter = document.getElementById('brew-color-meter');
+      const label = document.getElementById('brew-dominant-label');
+      const aura = document.getElementById('teapot-aura');
+
+      meter.innerHTML = '';
+      if (sum === 0) {
+        label.textContent = '無色（未調合）';
+        label.style.color = '#e8dec8';
+        aura.setAttribute('fill', '#e8a848');
+        aura.setAttribute('opacity', '0.15');
+      } else {
+        Object.keys(EMOTIONS).forEach(k => {
+          const pct = (totals[k] / sum) * 100;
+          if (pct > 0) {
+            const seg = document.createElement('div');
+            seg.style.width = pct + '%';
+            seg.style.backgroundColor = EMOTIONS[k].color;
+            seg.className = 'h-full transition-all duration-300';
+            meter.appendChild(seg);
+          }
+        });
+        const domKey = getDominantEmotion(totals);
+        const emo = EMOTIONS[domKey];
+        label.textContent = `${emo.name}（${emo.keyword}向け）`;
+        label.style.color = emo.color;
+        aura.setAttribute('fill', emo.color);
+        aura.setAttribute('opacity', '0.45');
+      }
+
+      // 完成ボタン活性制御（1つ以上投入で可能）
+      document.getElementById('btn-brew-finish').disabled = session.brewPot.length === 0;
+    }
+
+    function finishBrewing() {
+      if (session.brewPot.length === 0) return;
+
+      // 在庫を実際に消費
+      session.brewPot.forEach(id => {
+        if (state.inventory[id] > 0) state.inventory[id]--;
+      });
+
+      // ポットの魔法＆蒸気アニメーション
+      playSound('magic');
+      const potSvg = document.getElementById('teapot-svg');
+      potSvg.classList.add('pot-brewing');
+      const steamLayer = document.getElementById('teapot-steam-layer');
+      steamLayer.innerHTML = '';
+      for (let i = 0; i < 6; i++) {
+        const p = document.createElement('div');
+        p.className = 'steam-particle text-2xl absolute';
+        p.textContent = i % 2 === 0 ? '✨' : '☁️';
+        p.style.left = (35 + Math.random() * 30) + '%';
+        p.style.top = '35%';
+        p.style.animationDelay = (i * 0.1) + 's';
+        steamLayer.appendChild(p);
+      }
+
+      const totals = calculateBrewScores(session.brewPot);
+      const domKey = getDominantEmotion(totals) || 'blue';
+      const emo = EMOTIONS[domKey];
+      const mainIng = INGREDIENTS.find(x => x.id === session.brewPot[0]);
+      const teaName = `${emo.teaPrefix}（${mainIng.name}仕立て）`;
+
+      session.lastBrewedResult = {
+        name: teaName,
+        emotion: domKey,
+        ingredients: [...session.brewPot]
+      };
+
+      setTimeout(() => {
+        potSvg.classList.remove('pot-brewing');
+        steamLayer.innerHTML = '';
+        showTeaResultModal(session.lastBrewedResult);
+      }, 950);
+    }
+
+    function showTeaResultModal(teaData) {
+      const emo = EMOTIONS[teaData.emotion];
+      document.getElementById('result-tea-name').textContent = teaData.name;
+      document.getElementById('result-tea-illustration').innerHTML = renderTeaCupSvg(teaData.emotion);
+
+      const effEl = document.getElementById('result-tea-effect');
+      effEl.textContent = `${emo.name}：${emo.effectText}`;
+      effEl.style.backgroundColor = emo.color;
+
+      const ingBox = document.getElementById('result-tea-ingredients');
+      ingBox.innerHTML = '';
+      teaData.ingredients.forEach(id => {
+        const item = INGREDIENTS.find(x => x.id === id);
+        const tag = document.createElement('span');
+        tag.className = 'px-2 py-0.5 rounded bg-[#dfd0b2] border border-[#8c6239]/50 font-bold';
+        tag.textContent = `${item.emoji} ${item.name}`;
+        ingBox.appendChild(tag);
+      });
+
+      const saveBtn = document.getElementById('btn-save-recipe');
+      saveBtn.disabled = false;
+      saveBtn.innerHTML = '<span>📗 レシピ本に保存する</span>';
+
+      document.getElementById('tea-result-modal').classList.remove('hidden');
+    }
+
+    function saveCurrentRecipe() {
+      if (!session.lastBrewedResult) return;
+      playSound('page');
+      const r = session.lastBrewedResult;
+      state.recipes.push({
+        id: 'rec_' + Date.now(),
+        name: r.name,
+        emotion: r.emotion,
+        ingredients: [...r.ingredients],
+        createdDay: state.day
+      });
+      saveGame();
+      const saveBtn = document.getElementById('btn-save-recipe');
+      saveBtn.disabled = true;
+      saveBtn.innerHTML = '<span>✅ レシピ本に記録しました</span>';
+      showToast('📗 古びたレシピ本に新しい調合を書き留めました！');
+    }
+
+    /* =========================================================================
+       10. 紅茶の提供＆評価・報酬
+       ========================================================================= */
+    function serveBrewedTea() {
+      playSound('coin');
+      document.getElementById('tea-result-modal').classList.add('hidden');
+      document.getElementById('brewing-screen').classList.add('hidden');
+
+      const { npc, story } = session.currentCustomer;
+      const tea = session.lastBrewedResult;
+      const isMatch = tea.emotion === story.emotion;
+
+      const badge = document.getElementById('feedback-badge');
+      const dialogue = document.getElementById('feedback-dialogue');
+      let coinsGain = 0;
+      let expGain = 0;
+
+      if (isMatch) {
+        badge.textContent = '⭕ 悩みにぴったり寄り添う一杯！';
+        badge.className = 'inline-block px-3.5 py-1 rounded-full text-xs font-bold mb-2 bg-[#3e543a] text-[#fff8e6]';
+        dialogue.textContent = story.goodReply;
+        coinsGain = 35 + state.level * 5;
+        expGain = 30;
+      } else {
+        badge.textContent = '△ 悩みとは少し違ったけれど…';
+        badge.className = 'inline-block px-3.5 py-1 rounded-full text-xs font-bold mb-2 bg-[#6d4c35] text-[#f3e6cc]';
+        dialogue.textContent = story.badReply;
+        coinsGain = 15;
+        expGain = 12;
+      }
+
+      state.coins += coinsGain;
+      state.exp += expGain;
+      session.servedToday++;
+      session.earnedCoinsToday += coinsGain;
+      session.earnedExpToday += expGain;
+
+      document.getElementById('feedback-npc-sprite').innerHTML = renderNpcSvg(npc.spriteType);
+      document.getElementById('feedback-npc-name').textContent = npc.name;
+      document.getElementById('feedback-coins').textContent = coinsGain;
+      document.getElementById('feedback-exp').textContent = expGain;
+
+      document.getElementById('serve-feedback-modal').classList.remove('hidden');
+      refreshAllUI();
+    }
+
+    function closeFeedbackAndNextCustomer() {
+      playSound('click');
+      document.getElementById('serve-feedback-modal').classList.add('hidden');
+      session.customersRemaining--;
+      spawnNextCustomer();
+      if (session.currentCustomer) {
+        setTimeout(() => playSound('doorbell'), 300);
+      }
+      refreshAllUI();
+    }
+
+    /* =========================================================================
+       11. 1日の終了・リザルト・レベルアップ処理
+       ========================================================================= */
+    function finishDayAndShowResult() {
+      session.isOpen = false;
+      session.currentCustomer = null;
+      session.customersRemaining = 0;
+
+      // レベルアップ判定（上限Lv.5）
+      let leveledUp = false;
+      while (state.level < 5 && state.exp >= getExpNeededForLevel(state.level)) {
+        state.exp -= getExpNeededForLevel(state.level);
+        state.level++;
+        leveledUp = true;
+      }
+
+      if (leveledUp) {
+        playSound('levelup');
+      }
+
+      document.getElementById('res-day-num').textContent = state.day;
+      document.getElementById('res-served-count').textContent = session.servedToday;
+      document.getElementById('res-earned-coins').textContent = session.earnedCoinsToday;
+      document.getElementById('res-earned-exp').textContent = session.earnedExpToday;
+
+      const lvBanner = document.getElementById('res-levelup-banner');
+      if (leveledUp) {
+        lvBanner.classList.remove('hidden');
+        document.getElementById('res-new-level').textContent = state.level;
+        const extra = state.level === 2
+          ? '「家具屋」が解放され、1日の来店人数も増えました！'
+          : `1日に訪れるお客様が ${getDailyCustomerQuota()} 人に増えました！`;
+        document.getElementById('res-levelup-desc').textContent = extra;
+      } else {
+        lvBanner.classList.add('hidden');
+      }
+
+      // 翌日準備して自動セーブ
+      state.day++;
+      state.harvestedToday = false;
+      saveGame();
+
+      document.getElementById('day-result-modal').classList.remove('hidden');
+      refreshAllUI();
+    }
+
+    function startNextDay() {
+      playSound('click');
+      document.getElementById('day-result-modal').classList.add('hidden');
+      showToast(`🌅 Day ${state.day} の朝です。庭の植物が育ちました！`);
+    }
+
+    /* =========================================================================
+       12. 庭（素材収穫）ロジック
+       ========================================================================= */
+    function renderGardenView() {
+      const badge = document.getElementById('garden-status-badge');
+      const btn = document.getElementById('btn-harvest-garden');
+      const nodes = document.getElementById('garden-nodes');
+
+      if (state.harvestedToday) {
+        badge.textContent = '🌱 本日は収穫済み（翌日に再成長）';
+        btn.disabled = true;
+        btn.innerHTML = '<span>⏳ また明日収穫できます</span>';
+      } else {
+        badge.textContent = '✨ 収穫できます！';
+        btn.disabled = false;
+        btn.innerHTML = '<span>🧺 まとめて収穫する</span>';
+      }
+
+      // 倒木の上の3つの栽培スポット表示
+      const spots = [
+        { title: '茶葉の茂み', emoji: state.harvestedToday ? '🌿' : '🍃✨', sub: '各種茶葉 ×2' },
+        { title: '倒木のキノコ群', emoji: state.harvestedToday ? '🪵' : '🍄✨', sub: '光るキノコ ×2 / 砂糖 ×2' },
+        { title: 'ビロード苔と白花', emoji: state.harvestedToday ? '🌱' : '🌼✨', sub: 'ビロード苔 ×2 / 白花蜜 ×2' }
+      ];
+
+      nodes.innerHTML = spots.map(s => `
+        <div class="wood-panel p-3 text-center flex flex-col items-center justify-center border-2 ${state.harvestedToday ? 'opacity-65' : 'border-[#8ab87a]'}">
+          <div class="text-3xl sm:text-4xl mb-1">${s.emoji}</div>
+          <div class="text-xs sm:text-sm font-bold text-[#f3e6cc]">${s.title}</div>
+          <div class="text-[10px] text-[#a9c49b] mt-0.5">${s.sub}</div>
+        </div>
+      `).join('');
+
+      // 所持素材一覧バー
+      const stockBox = document.getElementById('garden-stock-list');
+      stockBox.innerHTML = INGREDIENTS.map(item => `
+        <div class="bg-[#231811] border border-[#5c3d28] rounded-lg p-1.5 flex flex-col items-center">
+          <span class="text-lg">${item.emoji}</span>
+          <span class="text-[10px] text-[#e8dec8] truncate w-full">${item.name}</span>
+          <span class="font-pixel text-xs font-bold text-[#ffd97d]">×${state.inventory[item.id] || 0}</span>
+        </div>
+      `).join('');
+    }
+
+    function harvestGarden() {
+      if (state.harvestedToday) return;
+      playSound('harvest');
+      state.harvestedToday = true;
+
+      // 各素材を収穫加算
+      state.inventory.leaf_moon += 2;
+      state.inventory.leaf_amber += 2;
+      state.inventory.leaf_dew += 2;
+      state.inventory.mat_mushroom += 2;
+      state.inventory.mat_moss += 2;
+      state.inventory.mat_sugar += 2;
+      state.inventory.mat_flower += 2;
+
+      saveGame();
+      refreshAllUI();
+      showToast('🧺 茶葉やキノコ、ビロード苔などをたっぷり収穫しました！');
+    }
+
+    /* =========================================================================
+       13. 古びた魔導レシピ本モーダル（目次ジャンプ＆レシピ再現調合）
+       ========================================================================= */
+    let isRecipeBookOpenedFromBrewing = false;
+
+    function openRecipeBook(fromBrewing) {
+      isRecipeBookOpenedFromBrewing = fromBrewing;
+      if (session.recipePageIdx >= state.recipes.length) {
+        session.recipePageIdx = Math.max(0, state.recipes.length - 1);
+      }
+      renderRecipeBook();
+      document.getElementById('recipe-book-modal').classList.remove('hidden');
+    }
+
+    function closeRecipeBook() {
+      playSound('page');
+      document.getElementById('recipe-book-modal').classList.add('hidden');
+    }
+
+    function changeRecipePage(delta) {
+      if (state.recipes.length === 0) return;
+      playSound('page');
+      session.recipePageIdx = (session.recipePageIdx + delta + state.recipes.length) % state.recipes.length;
+      renderRecipeBook();
+    }
+
+    function jumpToRecipe(idx) {
+      playSound('page');
+      session.recipePageIdx = idx;
+      renderRecipeBook();
+    }
+
+    function renderRecipeBook() {
+      const toc = document.getElementById('recipe-toc-list');
+      const pageContent = document.getElementById('recipe-page-content');
+      const countLabel = document.getElementById('recipe-count-label');
+      const pageNum = document.getElementById('recipe-page-num');
+
+      countLabel.textContent = `${state.recipes.length} 種類`;
+
+      if (state.recipes.length === 0) {
+        toc.innerHTML = '<div class="text-xs text-[#6d4c35] italic p-2">まだ記録されたレシピがありません。</div>';
+        pageContent.innerHTML = '<div class="text-center text-sm text-[#6d4c35]">紅茶を調合するとここに記録できます。</div>';
+        pageNum.textContent = '0 / 0';
+        return;
+      }
+
+      // 左ページ：目次一覧
+      toc.innerHTML = state.recipes.map((rec, idx) => {
+        const emo = EMOTIONS[rec.emotion] || EMOTIONS.blue;
+        const active = idx === session.recipePageIdx;
+        return `
+          <button onclick="jumpToRecipe(${idx})" class="w-full text-left px-2.5 py-2 rounded-lg text-xs sm:text-sm transition-all flex items-center justify-between gap-2 ${
+            active
+              ? 'bg-[#5c3d28] text-[#fff8e6] font-bold shadow'
+              : 'hover:bg-[#cbb792] text-[#2c2117]'
+          }">
+            <span class="truncate">
+              <span style="color:${emo.color}">●</span> ${rec.name}
+            </span>
+            <span class="text-[10px] opacity-75 shrink-0">P.${idx + 1}</span>
+          </button>
+        `;
+      }).join('');
+
+      // 右ページ：選択中のレシピ詳細
+      const current = state.recipes[session.recipePageIdx];
+      const emo = EMOTIONS[current.emotion] || EMOTIONS.blue;
+      pageNum.textContent = `${session.recipePageIdx + 1} / ${state.recipes.length}`;
+
+      // 材料が足りているかチェック
+      const neededCounts = {};
+      current.ingredients.forEach(id => neededCounts[id] = (neededCounts[id] || 0) + 1);
+      const hasEnough = Object.entries(neededCounts).every(([id, cnt]) => (state.inventory[id] || 0) >= cnt);
+
+      const ingHtml = current.ingredients.map(id => {
+        const item = INGREDIENTS.find(x => x.id === id);
+        return `<span class="px-2 py-1 rounded bg-[#d5c5a3] border border-[#8c6239]/50 text-xs font-bold">${item.emoji} ${item.name}</span>`;
+      }).join('');
+
+      pageContent.innerHTML = `
+        <div class="text-center">
+          <div class="text-[11px] text-[#6d4c35] mb-1">Day ${current.createdDay} に記録</div>
+          <h4 class="text-lg sm:text-xl font-bold text-[#2c2117] mb-2">${current.name}</h4>
+          <div class="w-24 h-24 mx-auto my-1 flex items-center justify-center rounded-full bg-[#5c3d28]/10 border border-[#8c6239]/40">
+            ${renderTeaCupSvg(current.emotion)}
+          </div>
+          <div class="my-2">
+            <span class="inline-block px-3 py-0.5 rounded-full text-xs font-bold text-white" style="background-color:${emo.color}">
+              ${emo.name}（${emo.keyword}）
+            </span>
+          </div>
+          <div class="mt-3 text-left bg-[#dfd0b2] p-2.5 rounded-lg border border-[#8c6239]/40">
+            <div class="text-[11px] font-bold text-[#5c3d28] mb-1.5">🌿 必要な素材：</div>
+            <div class="flex flex-wrap gap-1.5">${ingHtml}</div>
+          </div>
+          ${isRecipeBookOpenedFromBrewing ? `
+            <button onclick="applyRecipeToPot()" ${hasEnough ? '' : 'disabled'} class="mt-3 amber-btn px-4 py-2 rounded-lg text-xs sm:text-sm font-bold w-full">
+              ${hasEnough ? '🫖 このレシピの素材をポットに入れる' : '❌ 素材が足りません'}
+            </button>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    function applyRecipeToPot() {
+      const current = state.recipes[session.recipePageIdx];
+      if (!current) return;
+      playSound('drop');
+      session.brewPot = [...current.ingredients];
+      closeRecipeBook();
+      renderBrewIngredients();
+      updateBrewPotVisuals();
+      showToast(`📗 「${current.name}」の素材をポットに入れました！`);
+    }
+
+    /* =========================================================================
+       14. 家具ショップ＆私室の模様替え（配置・ドラッグ移動）
+       ========================================================================= */
+    function openFurnitureShop() {
+      document.getElementById('shop-modal-coins').textContent = state.coins;
+      const grid = document.getElementById('furniture-shop-grid');
+
+      grid.innerHTML = FURNITURE_CATALOG.map(f => {
+        const owned = state.ownedFurniture.includes(f.id);
+        const canBuy = state.coins >= f.price;
+        return `
+          <div class="parchment-panel p-3 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5">
+              <span class="text-3xl">${f.emoji}</span>
+              <div>
+                <div class="font-bold text-sm text-[#2c2117]">${f.name}</div>
+                <div class="text-[11px] text-[#5c3d28]">${f.desc}</div>
+              </div>
+            </div>
+            <button onclick="buyFurniture('${f.id}')" ${owned || !canBuy ? 'disabled' : ''} class="${owned ? 'wood-panel opacity-60' : 'amber-btn'} px-3 py-2 rounded-lg text-xs font-bold shrink-0">
+              ${owned ? '購入済み' : `🪙 ${f.price}`}
+            </button>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('furniture-shop-modal').classList.remove('hidden');
+    }
+
+    function closeFurnitureShop() {
+      playSound('click');
+      document.getElementById('furniture-shop-modal').classList.add('hidden');
+    }
+
+    function buyFurniture(id) {
+      const item = FURNITURE_CATALOG.find(x => x.id === id);
+      if (!item || state.ownedFurniture.includes(id) || state.coins < item.price) return;
+
+      playSound('coin');
+      state.coins -= item.price;
+      state.ownedFurniture.push(id);
+      // 自動で部屋の中央付近にも配置
+      state.placedFurniture.push({
+        uid: 'pf_' + Date.now(),
+        id: item.id,
+        x: 35 + Math.random() * 30,
+        y: 55 + Math.random() * 20
+      });
+      saveGame();
+      openFurnitureShop();
+      refreshAllUI();
+      showToast(`🪑 「${item.name}」を購入して私室に飾りました！`);
+    }
+
+    function renderPrivateRoomView() {
+      const invList = document.getElementById('furniture-inventory-list');
+      const countLabel = document.getElementById('owned-furniture-count');
+      const canvas = document.getElementById('private-room-canvas');
+
+      countLabel.textContent = `${state.ownedFurniture.length}個所持`;
+
+      if (state.ownedFurniture.length === 0) {
+        invList.innerHTML = '<span class="text-xs text-[#9c8b70] italic px-2">まだ家具を持っていません。レベルを上げて家具屋で買いましょう。</span>';
+      } else {
+        invList.innerHTML = state.ownedFurniture.map(fid => {
+          const item = FURNITURE_CATALOG.find(x => x.id === fid);
+          const isPlaced = state.placedFurniture.some(p => p.id === fid);
+          return `
+            <button onclick="togglePlaceFurniture('${fid}')" class="px-3 py-1.5 rounded-lg border text-xs font-bold flex items-center gap-1.5 shrink-0 transition-all ${
+              isPlaced
+                ? 'bg-[#3e543a] border-[#8ab87a] text-[#fff8e6]'
+                : 'bg-[#2a1c13] border-[#6d4c35] text-[#c8b896]'
+            }">
+              <span>${item.emoji}</span>
+              <span>${item.name}</span>
+              <span class="text-[10px] opacity-80">${isPlaced ? '(配置中)' : '(しまう)'}</span>
+            </button>
+          `;
+        }).join('');
+      }
+
+      // 部屋内の配置済み家具レンダリング（ドラッグ移動可能）
+      canvas.innerHTML = '';
+      state.placedFurniture.forEach(pf => {
+        const item = FURNITURE_CATALOG.find(x => x.id === pf.id);
+        if (!item) return;
+
+        const el = document.createElement('div');
+        el.className = 'placed-furniture-item absolute cursor-move flex flex-col items-center group select-none';
+        el.style.left = pf.x + '%';
+        el.style.top = pf.y + '%';
+        el.style.transform = 'translate(-50%, -50%)';
+        el.innerHTML = `
+          <div class="text-4xl sm:text-5xl drop-shadow-[0_6px_8px_rgba(0,0,0,0.8)] transition-transform group-hover:scale-110">${item.emoji}</div>
+          <span class="mt-0.5 px-2 py-0.5 rounded bg-black/65 text-[10px] text-[#e8dec8] opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap">${item.name}</span>
+        `;
+
+        makeFurnitureDraggable(el, pf, canvas);
+        canvas.appendChild(el);
+      });
+    }
+
+    function togglePlaceFurniture(fid) {
+      playSound('place');
+      const idx = state.placedFurniture.findIndex(p => p.id === fid);
+      if (idx >= 0) {
+        state.placedFurniture.splice(idx, 1);
+      } else {
+        state.placedFurniture.push({
+          uid: 'pf_' + Date.now(),
+          id: fid,
+          x: 50,
+          y: 65
+        });
+      }
+      saveGame();
+      renderPrivateRoomView();
+    }
+
+    function makeFurnitureDraggable(el, pfObj, container) {
+      let dragging = false;
+
+      const onMove = (clientX, clientY) => {
+        if (!dragging) return;
+        const rect = container.getBoundingClientRect();
+        const nx = Math.max(8, Math.min(92, ((clientX - rect.left) / rect.width) * 100));
+        const ny = Math.max(15, Math.min(88, ((clientY - rect.top) / rect.height) * 100));
+        pfObj.x = nx;
+        pfObj.y = ny;
+        el.style.left = nx + '%';
+        el.style.top = ny + '%';
+      };
+
+      const onEnd = () => {
+        if (dragging) {
+          dragging = false;
+          playSound('place');
+          saveGame();
+        }
+      };
+
+      el.addEventListener('mousedown', (e) => {
+        e.stopPropagation();
+        dragging = true;
+      });
+      window.addEventListener('mousemove', (e) => onMove(e.clientX, e.clientY));
+      window.addEventListener('mouseup', onEnd);
+
+      el.addEventListener('touchstart', (e) => {
+        e.stopPropagation();
+        dragging = true;
+      }, { passive: true });
+      window.addEventListener('touchmove', (e) => {
+        if (!dragging) return;
+        const t = e.touches[0];
+        onMove(t.clientX, t.clientY);
+      }, { passive: true });
+      window.addEventListener('touchend', onEnd);
+    }
+  </script>
+</body>
+</html>
